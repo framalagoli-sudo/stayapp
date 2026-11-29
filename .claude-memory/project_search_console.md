@@ -1,23 +1,23 @@
 ---
 name: project-search-console
-description: "Da fare: creare Google Search Console per oltrenova.com e per i domini dei clienti — oggi NON esiste, quindi di ciò che Google capisce davvero non sappiamo niente"
-metadata: 
-  node_type: memory
+description: "Search Console automatica con OltreNova proprietaria (deciso 29/11): piano pronto, aspetta che Francesco crei progetto Google Cloud + account di servizio + chiave JSON; prima prova su metodotvb, codice non ancora scritto"
+metadata:
   type: project
-  originSessionId: e263e4b1-058b-42a5-9135-875e7c667ea8
-  modified: 2026-09-18T12:34:50.647Z
+  modified: 2026-11-29
 ---
 
-**Al 18/09/2026 non esiste nessuna proprietà Search Console**, né per `oltrenova.com` né per i clienti (detto da Francesco). Da fare, data da decidere.
+**29/11/2026 — decisione di Francesco**: «proprietario oltrenova e automatizziamo tutto». Ogni sito pubblicato e indicizzabile (anche dei clienti che si registrano da soli) va verificato e messo in Search Console da noi, in automatico. Nasce da metodotvb.it: zero pagine su Google (`site:`) dopo 2,5 mesi, pur indicizzabile — nessuno l'aveva mai segnalato a Google, nessun link in ingresso.
 
-**Perché conta**: dal codice si vede cosa *dichiariamo* (canonical, sitemap, dati strutturati). Solo Search Console dice cosa Google **ha capito e indicizzato**: pagine escluse e perché, duplicati con canonical diverso da quello scelto da noi, errori di scansione, query reali. Senza, ogni giudizio sulla SEO è una deduzione.
+**Aspetta Francesco** (passi dati il 29/11): console.cloud.google.com → progetto «oltrenova-seo» → Libreria: «Site Verification API» + «Google Search Console API» → account di servizio «search-console», nessun ruolo → Chiavi → JSON → dirmi DOVE è salvata (non incollarla); la carico su Vercel e si cancella dai Download. Gli ho chiesto anche **a quale indirizzo Google aggiungerlo come co-proprietario**.
 
-**Come si fa** (per ogni dominio, ~10 minuti l'uno):
-1. `search.google.com/search-console` → Aggiungi proprietà → **Dominio** (copre www, apex, http e https insieme).
-2. Google dà un record **TXT** da mettere nel DNS del dominio. Per i domini dei clienti serve **accesso al loro DNS** — oppure si usa la proprietà «Prefisso URL», che si verifica con un file o un meta tag che possiamo servire noi. ⚠️ Da valutare: la verifica via DNS sui domini dei clienti richiede una richiesta a loro.
-3. Dopo la verifica: inviare la **sitemap** (la nostra è `https://www.oltrenova.com/sitemap.xml`; quella di un cliente è dichiarata nel suo `robots.txt` e punta a `/api/sitemap/<tipo>/<slug>`).
-4. I dati compaiono dopo qualche giorno: non è un controllo istantaneo.
+**API verificate nella documentazione**
+- Site Verification: `POST https://www.googleapis.com/siteVerification/v1/token` body `{"site":{"type":"SITE","identifier":"https://www.x.it/"},"verificationMethod":"META"}` → `{method, token}`; poi `POST .../webResource?verificationMethod=META` con `{site, owners?}`; co-proprietari con `PUT .../webResource/{id}` (lista completa; Google avvisa via email tutti i proprietari). Scope `auth/siteverification`.
+- Search Console: `PUT https://www.googleapis.com/webmasters/v3/sites/{siteUrl}` (aggiunge), `PUT .../sites/{siteUrl}/sitemaps/{feedpath}` (sitemap). Scope `auth/webmasters`.
+- URL Inspection: `POST https://searchconsole.googleapis.com/v1/urlInspection/index:inspect` `{inspectionUrl, siteUrl, languageCode}` → verdict, coverageState, lastCrawlTime, googleCanonical… 2000/giorno, 600/min per sito.
+- ⛔ «Richiedi indicizzazione» NON esiste via API (Indexing API = solo JobPosting/BroadcastEvent).
+- ⚠️ La documentazione dice «authenticated user» e NON parla di account di servizio → prima prova dal vivo su metodotvb. Ripiego: account Google di OltreNova + OAuth refresh token (app in produzione: in «Testing» il refresh token scade in 7 giorni — a memoria, da riverificare).
+- Non verificato: se la sitemap di un sottodominio si può inviare sotto `sc-domain:oltrenova.com`.
 
-**Domanda di prodotto aperta**: la Search Console dei clienti la teniamo noi (e diventa un servizio che offriamo, con i dati nel pannello) o la lasciamo a loro? Se la teniamo noi, va scritto nei termini.
+**Disegno (non scritto)**: migration su `domini` (token, stato, errore, verificato_il, sitemap_il, ultima ispezione jsonb) → `lib/search-console.js` unico punto verso Google (JWT RS256 con `crypto` di Node, nessuna dipendenza nuova) → token automatico accanto a quello del cliente in `verification.google` (accetta array; app/{s,r,a}/[slug]/page.js; il campo del cliente in SitoPage resta) → passo nel giro dei domini o cron gemello: per ogni entità indicizzabile con minisito attivo, host principale (dominio proprio attivo, se no sottodominio), salta «ZZ»: token → la home lo serve? → verifica con owner OltreNova → sites.add → sitemap → ispezione periodica della home → stato vero in «Stato del sito» (che oggi dice di proposito «non sappiamo se è indicizzato») → sonda → guida aggiornata. Eventuale IndexNow per Bing.
 
-Vedi [[reference_visibilita_motori]], [[reference_un_sito_un_indirizzo]], [[reference_molti_indirizzi]].
+Vedi [[reference_visibilita_motori]], [[reference_stato_sito]], [[reference_domini_vercel]], [[project_session_2026_11_29]].

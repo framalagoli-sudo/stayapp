@@ -22,6 +22,7 @@
 - [L'AI non inventa fatti](feedback_niente_fatti_inventati_ai.md) — recensioni inventate rifiutate
 
 ## Sessioni
+- [29/11 Search Console automatica (piano), 525 inesistente](project_session_2026_11_29.md)
 - [25/11 mostra posti sugli eventi, consigli newsletter](project_session_2026_11_25.md)
 - [21–23/11 eventi con opzioni (Garage 22)](project_session_2026_11_21_23.md)
 - [20/11 webhook Resend, tetto 100/giorno, piano POSTA.md](project_session_2026_11_20.md)
@@ -59,7 +60,7 @@
 - [Landing marketing](project_landing_marketing.md) · [Header/footer design](project_header_footer_design.md)
 - [Infrastruttura](project_acquisti_pendenti.md) · [Robustezza infra](project_robustezza_infra.md) · [Azioni manuali](project_google_calendar_pending.md)
 - [Roadmap sprint](project_roadmap_sprint.md) · [Mappa primo giorno + GHL](project_onboarding_mappa.md)
-- [Search Console da creare](project_search_console.md) · [inlingua Terni](project_inlingua_terni.md)
+- [Search Console automatica](project_search_console.md) — aspetta chiave Google Cloud · [inlingua Terni](project_inlingua_terni.md)
 - Backlog: [permessi staff attività](project_backlog_staff_attivita_perm.md) · [hydration landing](project_backlog_hydration_landing.md) · [hydration evento (risolto)](project_backlog_hydration_evento.md) · [agent sicurezza](project_idea_security_review_agent.md)
 
 ## Come lavoro (feedback)

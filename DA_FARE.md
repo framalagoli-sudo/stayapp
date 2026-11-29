@@ -1,6 +1,6 @@
 # Da fare — l'elenco unico delle cose aperte
 
-> **Aggiornato il 25/11/2026.**
+> **Aggiornato il 29/11/2026.**
 >
 > È l'**unico** posto delle cose aperte di OltreNova (decisione di Francesco, 18/11/2026:
 > «ogni avvio e per ogni aggiornamento lo teniamo bello fresco, sennò ci intoppiamo»).
@@ -148,7 +148,19 @@
   di pubblicazione IG/FB). Dettaglio in `WHATSAPP.md`.
 - [ ] **Stripe sandbox** — finire il conto di prova (`cd tests && node stripe-sandbox-link.mjs`): senza,
   la cassa vera non si prova (né Stripe 23).
-- [ ] **Search Console** — non esiste per nessun dominio.
+- [ ] **Search Console automatica, con OltreNova proprietaria** (deciso il 29/11: «proprietario oltrenova
+  e automatizziamo tutto»). Nasce da metodotvb.it assente da Google dopo 2,5 mesi pur indicizzabile:
+  nessuno l'ha mai segnalato a Google. Serve prima Francesco: Google Cloud → progetto (es.
+  «oltrenova-seo») → attivare «Site Verification API» e «Google Search Console API» → account di
+  servizio «search-console» senza ruoli → chiave JSON → dire a Ettore **dove** l'ha salvata (non
+  incollarla). Poi Ettore: (1) prova su metodotvb (verifica META + aggiunta + sitemap) — la
+  documentazione non dice se un account di servizio può essere proprietario: se no, account Google di
+  OltreNova con OAuth (app in produzione, o il token scade in 7 giorni); (2) migration su `domini`,
+  `lib/search-console.js` unico punto verso Google, token stampato accanto a quello del cliente
+  (`verification.google` accetta un elenco), giro nel cron dei domini (salta le «ZZ»), stato vero da
+  URL Inspection in «Stato del sito», sonda, Francesco co-proprietario (chiedergli l'indirizzo
+  Google). «Richiedi indicizzazione» non esiste via API: lo fa la sitemap. Codice NON scritto prima
+  della prova. Dettaglio: memoria `project_search_console`.
 - [ ] **Cloudflare** — WAF (regole gestite gratuite) e SSL «Full (strict)».
 - [ ] **Supabase** — Redirect URL da `localhost:5173` a `:3000` (reset password e inviti in locale).
 - [ ] **Chiave di lettura R2** per aprire un archivio di backup vero (→ A1).
@@ -173,6 +185,8 @@
 - [ ] **Guru** — creare un utente titolare; provare il modulo contatti (`gurumanagement.it/p/contatti`
   → deve arrivare a infogururoma@gmail.com).
 - [ ] **Fondaco Narni** — `fondaconarni.com` senza www non ha record (valori dal pannello Domini).
+- [ ] **inlingua** — `inlinguaterni.it` senza www punta ancora al vecchio hosting (195.110.124.133) con un
+  certificato non suo: chi lo scrive senza www riceve un avviso di sicurezza. Valori dal pannello Domini.
 - [ ] **inlingua** — foto vere della scuola; nella Chi siamo il carosello ha ancora testi d'esempio.
 - [ ] **Garage 22** — quante prenotazioni arrivano al telefono su 60 posti (dimensiona i posti
   riservati); doppione da unire (stessa persona, due email) dalla scheda contatto.
