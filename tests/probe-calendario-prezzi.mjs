@@ -121,6 +121,19 @@ try {
   const telJ = await tel.json()
   ok(tel.ok && Number(telJ.importo_totale ?? (await admin.from('prenotazioni').select('importo_totale').eq('cliente_nome', 'ZZ Al telefono').single()).data?.importo_totale) === 400,
     `prenotazione presa dal titolare: stesso conto, 400 (HTTP ${tel.status})`)
+  // Automax, 03/12: al telefono il titolare non è fermato dalle regole di vendita.
+  // Il lunedì ha un minimo di 7 giorni: lui ne segna uno solo; il sito no.
+  const unGiorno = await fa('/api/booking/prenotazioni', { method: 'POST', body: JSON.stringify({
+    risorsa_id: R, data: LUN, data_fine: LUN, cliente_nome: 'ZZ Un giorno solo' }) })
+  const unGiornoJ = await unGiorno.json()
+  ok(unGiorno.status === 201 && Number(unGiornoJ.importo_totale) === 100,
+    `il titolare segna 1 giorno sotto il minimo di 7: 201, 100 € (HTTP ${unGiorno.status}, ${unGiornoJ.importo_totale ?? unGiornoJ.error})`)
+  c = await conto(LUN, LUN)
+  ok(!c.disponibile, `dal sito lo stesso giorno resta rifiutato: «${c.motivo}»`)
+  const chiuso = await fa('/api/booking/prenotazioni', { method: 'POST', body: JSON.stringify({
+    risorsa_id: R, data: MER, data_fine: MER, cliente_nome: 'ZZ Giorno non vendibile' }) })
+  const chiusoJ = await chiuso.json()
+  ok(chiuso.status === 409 && /non è disponibile/.test(chiusoJ.error || ''), `il titolare non vende un giorno non vendibile: 409 «${chiusoJ.error}»`)
 
   // ── 7. valori ostili e un'altra azienda ──
   const ostili = [

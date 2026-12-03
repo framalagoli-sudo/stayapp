@@ -95,7 +95,12 @@ export async function POST(request) {
       // mano un noleggio che cade nel ponte, il prezzo dev'essere quello del
       // ponte: due strade per la stessa risorsa che danno due totali diversi
       // diventano una discussione alla consegna.
-      const conto = await contoGiornaliero(risorsa, data, data_fine)
+      // Le regole di vendita invece no (Automax, 03/12: «come admin vorrebbe
+      // libero arbitrio»): minimo e massimo, giorni di inizio, giorni senza
+      // ritiro o riconsegna valgono per chi prenota dal sito; chi prende la
+      // prenotazione al telefono decide lui, come già con «Modifica». Restano i
+      // vincoli veri: periodo libero, chiusure, giorni non vendibili.
+      const conto = await contoGiornaliero(risorsa, data, data_fine, { regoleVendita: false })
       if (!conto.ok) return Response.json({ error: conto.motivo }, { status: 409 })
       fine = data_fine
       importo = conto.totale

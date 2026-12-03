@@ -4,7 +4,7 @@
 export default {
   voce: 'booking',
   titolo: 'Calendario e risorse',
-  rivista: '2026-11-11',
+  rivista: '2026-12-03',
   percorsi: ['/admin/booking'],
   pagine: [
     'components/admin/booking/BookingCalendarioPage.jsx',
@@ -60,7 +60,7 @@ export default {
       titolo: 'Il calendario e le prenotazioni prese al telefono',
       testo: [
         'In «Calendario» ogni giorno mostra se la risorsa è libera o occupata. Tocca un giorno per vedere chi c’è.',
-        'Per segnare una prenotazione presa al telefono: tocca il giorno e premi «Prenota per un cliente». Il prezzo lo calcola il sistema, come sul sito.',
+        'Per segnare una prenotazione presa al telefono: tocca il giorno e premi «Prenota per un cliente». Il prezzo lo calcola il sistema, come sul sito (offerte comprese, se valgono per quelle date). Il minimo di giorni e i giorni senza ritiro o riconsegna non ti fermano: sono regole per chi prenota dal sito.',
         'Su ogni prenotazione: «Modifica» (date, dati del cliente, totale), «Conferma», «Annulla», «Segna completata», «Elimina». «Tutte le prenotazioni» le mostra in elenco con i filtri.',
       ],
     },
@@ -78,6 +78,6 @@ export default {
     { d: 'Che differenza c’è tra «Annulla» ed «Elimina»?',
       r: '«Annulla» libera il posto e tiene la prenotazione nello storico. «Elimina» la cancella per sempre: usala solo per un errore di inserimento.' },
     { d: 'Posso fare un’eccezione al minimo per un cliente al telefono?',
-      r: 'Sì, con «Modifica» su una prenotazione: tu puoi andare sotto il minimo o usare un giorno senza ritiro. Non puoi solo sovrapporti a un’altra prenotazione o usare un giorno chiuso.' },
+      r: 'Sì. Quando la segni tu con «Prenota per un cliente», o la cambi con «Modifica», puoi andare sotto il minimo (anche un giorno solo) o usare un giorno senza ritiro. Non puoi solo sovrapporti a un’altra prenotazione o usare un giorno chiuso o non vendibile. Il totale lo puoi cambiare dopo con «Modifica».' },
   ],
 }

@@ -1,6 +1,6 @@
 # Da fare — l'elenco unico delle cose aperte
 
-> **Aggiornato il 29/11/2026.**
+> **Aggiornato il 03/12/2026.**
 >
 > È l'**unico** posto delle cose aperte di OltreNova (decisione di Francesco, 18/11/2026:
 > «ogni avvio e per ogni aggiornamento lo teniamo bello fresco, sennò ci intoppiamo»).
@@ -182,6 +182,9 @@
   scrive la pagina da sola sotto ogni prezzo.
 - [ ] **Automax** — spiegare «Prezzi e regole» e «Che tipo di offerta?»; il loro conto Stripe è a metà
   (Account → Pagamenti).
+- [ ] **Automax** — dire che dal 03/12 «Prenota per un cliente» non è più fermato da minimo/massimo, giorni
+  di inizio e giorni senza ritiro/riconsegna (anche un giorno solo); restano solo occupato, chiuso e
+  non vendibile. Il prezzo è quello del calendario, il totale si cambia con «Modifica».
 - [ ] **Guru** — creare un utente titolare; provare il modulo contatti (`gurumanagement.it/p/contatti`
   → deve arrivare a infogururoma@gmail.com).
 - [ ] **Fondaco Narni** — `fondaconarni.com` senza www non ha record (valori dal pannello Domini).
