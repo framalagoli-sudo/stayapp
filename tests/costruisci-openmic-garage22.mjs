@@ -66,7 +66,7 @@ try {
   if (!fotoHome) throw new Error('la home non ha una copertina con foto')
   const blocks = [
     { id: randomUUID(), type: 'hero', data: {
-      title: 'Open mic al Garage 22', tagline: 'Ogni mercoledì dalle 21:30<br>Via Silvestri 18 Terni',
+      title: 'Open mic al Garage 22', tagline: 'Ogni mercoledì sera<br>Via Silvestri 18 Terni',
       height: 'medium', bg_image_url: fotoHome, overlay_opacity: 0.5,
       cta1_text: 'Prenota il casting', cta1_url: '#casting', cta2_text: '', cta2_url: '',
     } },
