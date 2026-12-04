@@ -7,7 +7,7 @@ import { rateLimit } from '@/lib/rate-limit'
 import { verifyTurnstile } from '@/lib/turnstile'
 import { registraAttivita } from '@/lib/crm'
 import { normalizzaTelefono } from '@/lib/contatti-import'
-import { sembraUnRobot } from '@/lib/campo-trappola'
+import { sembraUnRobot, chiedeIlNome } from '@/lib/campo-trappola'
 import { motiviSpam } from '@/lib/spam-moduli'
 import { campoVisibile, soloVisibili } from '@/lib/form-condizioni'
 
@@ -190,7 +190,7 @@ export async function POST(request, { params }) {
     let emailNonValida = false
     const emailCampo = (form.campi || []).find(c => c.tipo === 'email')
     const email = emailCampo ? String(dati[emailCampo.id] || '').toLowerCase().trim() : null
-    const nomeCampo = (form.campi || []).find(c => c.tipo === 'text' && c.label.toLowerCase().includes('nome'))
+    const nomeCampo = (form.campi || []).find(chiedeIlNome)
     const nome = nomeCampo ? String(dati[nomeCampo.id] || '').trim() : null
     const telCampo = (form.campi || []).find(c => c.tipo === 'tel')
     const telefono = telCampo ? String(dati[telCampo.id] || '').trim() : null

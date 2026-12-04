@@ -25,11 +25,18 @@ export function sembraUnRobot(trappola, apertoMs) {
   return !Number.isFinite(ms) || ms < SECONDI_MINIMI * 1000
 }
 
+// La domanda che chiede il nome di chi compila: la stessa regola per il
+// completamento automatico del browser e per il nome del contatto che nasce
+// dall'invio. «Come ti chiami?» è una domanda sul nome quanto «Nome».
+export function chiedeIlNome(campo) {
+  return campo?.tipo === 'text' && /nome|name|chiami/i.test(String(campo.label || ''))
+}
+
 // L'attributo `autocomplete` di un campo vero: dice al browser dove mettere
 // nome, email e telefono, invece di lasciarglielo indovinare.
 export function completamentoDi(campo) {
   if (campo?.tipo === 'email') return 'email'
   if (campo?.tipo === 'tel') return 'tel'
-  if (campo?.tipo === 'text' && /nome|name/i.test(String(campo.label || ''))) return 'name'
+  if (chiedeIlNome(campo)) return 'name'
   return undefined
 }

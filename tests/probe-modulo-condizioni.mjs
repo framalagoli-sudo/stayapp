@@ -19,9 +19,10 @@ let aziendaId = null
 try {
   const { data: az } = await admin.from('aziende').insert({ ragione_sociale: `ZZ-MODULO-COND-${Date.now()}`, require_2fa: false }).select().single()
   aziendaId = az.id
-  const NOME = randomUUID(), TERNI = randomUUID(), DOVE = randomUUID(), PRIV = randomUUID()
+  const EMAIL = randomUUID(), NOME = randomUUID(), TERNI = randomUUID(), DOVE = randomUUID(), PRIV = randomUUID()
   const campi = [
     { id: NOME, tipo: 'text', label: 'Come ti chiami?', required: true, opzioni: [] },
+    { id: EMAIL, tipo: 'email', label: 'Email', required: false, opzioni: [] },
     { id: TERNI, tipo: 'select', label: 'Sei di Terni?', required: true, opzioni: ['Sì', 'No'] },
     { id: DOVE, tipo: 'text', label: 'Di dove sei?', required: true, opzioni: [], condizione: { campo_id: TERNI, operatore: 'eq', valore: 'No' } },
     { id: PRIV, tipo: 'consenso', label: 'Accetto il trattamento dei dati', required: true, opzioni: [] },
@@ -35,8 +36,11 @@ try {
   const ultima = async () => (await admin.from('form_submissions').select('dati').eq('form_id', form.id).order('created_at', { ascending: false }).limit(1).maybeSingle()).data?.dati
 
   console.log('\nDOMANDE CHE SI VEDONO SOLO CON UNA CERTA RISPOSTA\n')
-  let r = await invia({ [NOME]: 'ZZ Ternano', [TERNI]: 'Sì', [PRIV]: true })
+  const indirizzo = `delivered+cond${Date.now()}@resend.dev`
+  let r = await invia({ [NOME]: 'ZZ Ternano', [EMAIL]: indirizzo, [TERNI]: 'Sì', [PRIV]: true })
   ok(r.status === 200, `«Sì»: la domanda nascosta obbligatoria non ferma l'invio (HTTP ${r.status})`, r.j)
+  const { data: ct } = await admin.from('contatti').select('nome').eq('azienda_id', az.id).eq('email', indirizzo).limit(1)
+  ok(ct?.[0]?.nome === 'ZZ Ternano', `il nome di «Come ti chiami?» arriva sul contatto («${ct?.[0]?.nome}»)`)
 
   r = await invia({ [NOME]: 'ZZ Forestiero', [TERNI]: 'No', [PRIV]: true })
   ok(r.status === 400 && /Di dove sei/.test(r.j.error || ''), `«No» senza «Di dove sei?»: rifiutato (HTTP ${r.status} «${r.j.error}»)`)

@@ -43,6 +43,8 @@ try {
   const TERNI = id('Sei di Terni?')
   const campi = [
     { id: id('Come ti chiami?'), tipo: 'text', label: 'Come ti chiami?', required: true, placeholder: 'Nome e cognome', opzioni: [] },
+    { id: id('Email'), tipo: 'email', label: 'Email', required: true, placeholder: 'la-tua@email.it', opzioni: [] },
+    { id: id('Telefono'), tipo: 'tel', label: 'Telefono', required: true, placeholder: '333 1234567', opzioni: [] },
     { id: TERNI, tipo: 'select', label: 'Sei di Terni?', required: true, placeholder: '', opzioni: ['Sì', 'No'] },
     { id: id('Di dove sei?'), tipo: 'text', label: 'Di dove sei?', required: true, placeholder: 'La tua città', opzioni: [],
       condizione: { campo_id: TERNI, operatore: 'eq', valore: 'No' } },
@@ -57,9 +59,19 @@ try {
   console.log('modulo', modulo.id, esistente ? '(riscritto)' : '(creato)')
 
   // ── la pagina ──
+  // La copertina con la stessa foto della home, un po' più bassa: è una pagina
+  // interna. Il pulsante porta al modulo (àncora «casting» sul blocco).
+  const { data: home } = await admin.from('pagine').select('blocks').eq('entity_id', ENTITA).eq('slug', '__home__').single()
+  const fotoHome = home.blocks.find(b => b.type === 'hero')?.data?.bg_image_url
+  if (!fotoHome) throw new Error('la home non ha una copertina con foto')
   const blocks = [
+    { id: randomUUID(), type: 'hero', data: {
+      title: 'Open mic al Garage 22', tagline: 'Ogni mercoledì dalle 21:30<br>Via Silvestri 18 Terni',
+      height: 'medium', bg_image_url: fotoHome, overlay_opacity: 0.5,
+      cta1_text: 'Prenota il casting', cta1_url: '#casting', cta2_text: '', cta2_url: '',
+    } },
     { id: randomUUID(), type: 'about', data: {
-      title: 'Open mic al Garage 22',
+      title: 'Come funziona',
       text: { type: 'doc', content: [
         p(t('Hai un monologo nel cassetto? Il palco del Garage 22 ti aspetta.')),
         p(t('L’open mic si fa di '), t('mercoledì', true), t(', con inizio tra le '), t('21:30 e le 22', true),
@@ -69,7 +81,7 @@ try {
           t(': serve solo a prenotare un eventuale casting.')),
       ] },
     } },
-    { id: randomUUID(), type: 'form_builder', data: { form_token: m.token, titolo_sezione: 'Prenota il casting' } },
+    { id: randomUUID(), type: 'form_builder', data: { form_token: m.token, titolo_sezione: 'Prenota il casting' }, style: { anchor: 'casting' } },
   ]
   const { data: giaEsiste } = await admin.from('pagine').select('id').eq('entity_id', ENTITA).eq('slug', SLUG).maybeSingle()
   const pagina = giaEsiste || await api('POST', '/api/pagine', { entity_tipo: 'ristorante', entity_id: ENTITA, titolo: 'Open mic', slug: SLUG, status: 'bozza', nel_menu: true })
