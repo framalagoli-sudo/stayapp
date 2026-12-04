@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Turnstile from '@/components/Turnstile'
 import { completamentoDi } from '@/lib/campo-trappola'
+import { campoVisibile } from '@/lib/form-condizioni'
 
 const API_BASE = (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001').trim()
 
@@ -12,19 +13,6 @@ function safeUrl(u) {
   if (typeof u !== 'string') return '#'
   const t = u.trim()
   return (/^https?:\/\//i.test(t) || /^mailto:/i.test(t) || /^tel:/i.test(t) || t.startsWith('/')) ? t : '#'
-}
-
-function fieldVisible(campo, dati) {
-  if (!campo.condizione?.campo_id) return true
-  const rawVal = dati[campo.condizione.campo_id]
-  const val = typeof rawVal === 'boolean' ? String(rawVal) : String(rawVal ?? '').toLowerCase()
-  const target = String(campo.condizione.valore ?? '').toLowerCase()
-  switch (campo.condizione.operatore) {
-    case 'eq':       return val === target
-    case 'neq':      return val !== target
-    case 'contains': return val.includes(target)
-    default:         return true
-  }
 }
 
 export default function FormPublicPage() {
@@ -66,7 +54,7 @@ export default function FormPublicPage() {
   // Campi visibili per lo step corrente con filtro condizioni
   const visibleCampi = (form?.campi || []).filter(c => {
     if (isMultiStep && (c.step ?? 0) !== currentStepNumber) return false
-    return fieldVisible(c, dati)
+    return campoVisibile(c, dati)
   })
 
   function validateCurrentStep() {
@@ -101,11 +89,11 @@ export default function FormPublicPage() {
     // Esclude i valori di campi non visibili (dipendenti da condizioni)
     const datiPuliti = {}
     for (const c of (form?.campi || [])) {
-      if (fieldVisible(c, dati)) datiPuliti[c.id] = dati[c.id]
+      if (campoVisibile(c, dati)) datiPuliti[c.id] = dati[c.id]
     }
 
     const mancanti = (form?.campi || []).filter(c => {
-      if (!fieldVisible(c, dati)) return false
+      if (!campoVisibile(c, dati)) return false
       if (c.tipo === 'consenso' || c.required) {
         const val = datiPuliti[c.id]
         return typeof val === 'boolean' ? !val : !String(val ?? '').trim()

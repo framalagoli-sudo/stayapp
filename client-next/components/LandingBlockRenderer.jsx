@@ -34,6 +34,7 @@ import { stileTitoli } from '@/lib/fonts'
 import { eScuro, variabiliPagina } from '@/lib/superficie'
 import { resolveSiteTheme } from '@/lib/siteTheme'
 import { completamentoDi } from '@/lib/campo-trappola'
+import { campoVisibile } from '@/lib/form-condizioni'
 import { getPreset, fieldOptions, evidenzaDi, etichettaEUnita } from '@/lib/vetrinePresets'
 
 // Sicurezza: accetta solo http(s), mailto:, tel: o path interni; blocca javascript:/data: ecc.
@@ -3071,19 +3072,6 @@ function NewsletterForm({ aziendaId, primary, privacyUrl, lang = 'it', inverted 
   )
 }
 
-function fbFieldVisible(campo, dati) {
-  if (!campo.condizione?.campo_id) return true
-  const rawVal = dati[campo.condizione.campo_id]
-  const val = typeof rawVal === 'boolean' ? String(rawVal) : String(rawVal ?? '').toLowerCase()
-  const target = String(campo.condizione.valore ?? '').toLowerCase()
-  switch (campo.condizione.operatore) {
-    case 'eq':       return val === target
-    case 'neq':      return val !== target
-    case 'contains': return val.includes(target)
-    default:         return true
-  }
-}
-
 // `inverted`: la sezione ha un fondo scuro o del colore del sito. Le etichette
 // usano le variabili della sezione; i pulsanti lì diventano bianchi, come nel
 // blocco Pulsante, perché nel colore del sito sparirebbero nel fondo.
@@ -3119,7 +3107,7 @@ function FormBuilderBlock({ token, primary, inverted = false, lang = 'it' }) {
 
   const visibleCampi = (form?.campi || []).filter(c => {
     if (isMultiStep && (c.step ?? 0) !== currentStepNumber) return false
-    return fbFieldVisible(c, dati)
+    return campoVisibile(c, dati)
   })
 
   function handleNext() {
@@ -3142,10 +3130,10 @@ function FormBuilderBlock({ token, primary, inverted = false, lang = 'it' }) {
 
     const datiPuliti = {}
     for (const c of (form?.campi || [])) {
-      if (fbFieldVisible(c, dati)) datiPuliti[c.id] = dati[c.id]
+      if (campoVisibile(c, dati)) datiPuliti[c.id] = dati[c.id]
     }
     const mancanti = (form?.campi || []).filter(c => {
-      if (!fbFieldVisible(c, dati)) return false
+      if (!campoVisibile(c, dati)) return false
       if (c.tipo === 'consenso' || c.required) {
         const val = datiPuliti[c.id]
         return typeof val === 'boolean' ? !val : !String(val ?? '').trim()

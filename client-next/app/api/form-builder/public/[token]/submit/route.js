@@ -9,6 +9,7 @@ import { registraAttivita } from '@/lib/crm'
 import { normalizzaTelefono } from '@/lib/contatti-import'
 import { sembraUnRobot } from '@/lib/campo-trappola'
 import { motiviSpam } from '@/lib/spam-moduli'
+import { campoVisibile, soloVisibili } from '@/lib/form-condizioni'
 
 // ── Flood detection per-form (max 20 submit / 10 minuti) ─────────────────────
 const formFloodMap = new Map()
@@ -154,7 +155,9 @@ export async function POST(request, { params }) {
     const rawDati = { ...body }
     delete rawDati._hp
     delete rawDati._t
-    const dati = sanitizeDati(rawDati, campiIds)
+    // Le domande nascoste da «Mostra solo se…» non contano: né la risposta né
+    // l'obbligo (il browser le toglie già, e pretenderle bloccava l'invio).
+    const dati = soloVisibili(form.campi || [], sanitizeDati(rawDati, campiIds))
 
 
     // 5. Valida campo Consenso GDPR
@@ -166,7 +169,7 @@ export async function POST(request, { params }) {
     const consensoPrivacyUrl = consensoCampo?.privacy_url || ''
 
     // 6. Valida campi required server-side
-    const campiRequired = (form.campi || []).filter(c => c.required || c.tipo === 'consenso')
+    const campiRequired = (form.campi || []).filter(c => (c.required || c.tipo === 'consenso') && campoVisibile(c, dati))
     for (const c of campiRequired) {
       const val = dati[c.id]
       const mancante = (typeof val === 'boolean') ? !val : !String(val ?? '').trim()
