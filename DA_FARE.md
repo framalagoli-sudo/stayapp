@@ -1,6 +1,6 @@
 # Da fare — l'elenco unico delle cose aperte
 
-> **Aggiornato il 03/12/2026.**
+> **Aggiornato il 04/12/2026.**
 >
 > È l'**unico** posto delle cose aperte di OltreNova (decisione di Francesco, 18/11/2026:
 > «ogni avvio e per ogni aggiornamento lo teniamo bello fresco, sennò ci intoppiamo»).
@@ -171,6 +171,11 @@
 - [ ] **Contratto art. 28 GDPR** verso i clienti (verificare nei Termini del 31/08, poi un legale).
 
 ### C3. Clienti
+- [ ] **Garage 22 — pagina «Open mic»** (04/12, `tests/costruisci-openmic-garage22.mjs`): pubblicata su
+  www.garage22terni.it/p/open-mic, nel menu fra Eventi e Contatti, modulo «Open mic — casting» con
+  «Di dove sei?» solo a chi risponde «No». Le risposte arrivano a garage22terni@gmail.com. Francesco
+  rilegge i testi e decide se aggiungere telefono o email: oggi l'unico recapito è Instagram, quindi chi
+  compila non entra fra i Contatti. Mai provato un invio vero (scriverebbe al cliente).
 - [ ] **Garage 22** — dire di «Mostra quanti posti restano» nell'editor dell'evento (Sempre · Quando
   stanno finendo, da una % di posti occupati · Mai; `CLAUDE.md` nota 95). Con «Sempre», sotto
   un'opzione coi posti contati ora compare sempre «Restano N posti» (prima solo dai 5 in giù): sulla
