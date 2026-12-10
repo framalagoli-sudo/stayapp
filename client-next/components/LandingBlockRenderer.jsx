@@ -4,6 +4,7 @@ import { flushSync, createPortal } from 'react-dom'
 import { prezzoDaMostrare, prezzoPersona } from '@/lib/prezzo-evento'
 import { MapPin, Phone, Mail, Star, Heart, Award, Wifi, Car, Waves, Sparkles, Utensils, Activity, Umbrella, Music, Wine, Coffee, Bell, Bus, Clock, Mountain, Wind, ChevronDown, ChevronLeft, ChevronRight, Calendar, Users, Check, CheckCircle, Gift, Home, Zap, Shield, Leaf, Sun, Briefcase, Wrench, Euro, Handshake, Smile, Target, TrendingUp, Globe, Camera, BookOpen, Layers, Tag, Search, X, FileText, Ruler, Gauge } from 'lucide-react'
 import { guestFetch } from '@/lib/api'
+import { redirectModulo } from '@/lib/redirect-modulo'
 import BookingWidget from './BookingWidget'
 import ShopBlocco from './ShopBlocco'
 import MenuTab from '@/components/MenuTab'
@@ -2844,7 +2845,7 @@ export default function LandingBlockRenderer({ blocks: blocchiSalvati, entity, e
                   {d.titolo_sezione}
                 </h2>
               )}
-              <FormBuilderBlock token={d.form_token} primary={primary} inverted={inverted} lang={lang} />
+              <FormBuilderBlock token={d.form_token} primary={primary} inverted={inverted} lang={lang} testoPulsante={d.testo_pulsante} />
             </div>
           </section>
         )
@@ -3075,7 +3076,7 @@ function NewsletterForm({ aziendaId, primary, privacyUrl, lang = 'it', inverted 
 // `inverted`: la sezione ha un fondo scuro o del colore del sito. Le etichette
 // usano le variabili della sezione; i pulsanti lì diventano bianchi, come nel
 // blocco Pulsante, perché nel colore del sito sparirebbero nel fondo.
-function FormBuilderBlock({ token, primary, inverted = false, lang = 'it' }) {
+function FormBuilderBlock({ token, primary, inverted = false, lang = 'it', testoPulsante = '' }) {
   const [form, setForm]               = useState(null)
   const [loading, setLoading]         = useState(true)
   const [dati, setDati]               = useState({})
@@ -3151,7 +3152,7 @@ function FormBuilderBlock({ token, primary, inverted = false, lang = 'it' }) {
       })
       const body = await res.json()
       if (!res.ok) throw new Error(body.error || tr('send_error', lang))
-      if (body.redirect_url) window.location.href = body.redirect_url
+      if (redirectModulo(body.redirect_url)) window.location.href = redirectModulo(body.redirect_url)
       else setSuccess(true)
     } catch (e) { setError(e.message) }
     setSubmitting(false)
@@ -3256,7 +3257,7 @@ function FormBuilderBlock({ token, primary, inverted = false, lang = 'it' }) {
         ) : (
           <button type="submit" disabled={submitting}
             style={{ flex: 1, padding: '13px', background: pulsanteFondo, color: pulsanteScritta, border: 'none', borderRadius: 10, fontWeight: 700, fontSize: 16, cursor: submitting ? 'not-allowed' : 'pointer' }}>
-            {submitting ? tr('sending', lang) : tr('send', lang)}
+            {submitting ? tr('sending', lang) : (String(testoPulsante || '').trim() || tr('send', lang))}
           </button>
         )}
       </div>

@@ -1,5 +1,6 @@
 import { supabaseAdmin } from '@/lib/supabase-server'
 import { requireAuth } from '@/lib/server-auth'
+import { redirectModulo } from '@/lib/redirect-modulo'
 
 async function getProfile(userId) {
   const { data } = await supabaseAdmin.from('profiles').select('role, azienda_id').eq('id', userId).single()
@@ -36,6 +37,13 @@ export async function PATCH(request, props) {
       'email_conferma_attiva', 'email_conferma_oggetto', 'email_conferma_testo', 'tag_auto', 'multi_step', 'newsletter_optin', 'whatsapp_optin']
     const patch = { updated_at: new Date().toISOString() }
     for (const k of allowed) if (k in body) patch[k] = body[k]
+    if ('redirect_url' in patch) {
+      const dove = redirectModulo(patch.redirect_url)
+      if (String(patch.redirect_url || '').trim() && !dove) {
+        return Response.json({ error: 'Pagina dopo l\'invio non valida: usa un indirizzo https:// o un percorso del sito (/p/…)' }, { status: 400 })
+      }
+      patch.redirect_url = dove || null
+    }
 
     let q = supabaseAdmin.from('form_builder').update(patch).eq('id', params.id)
     if (profile.role !== 'super_admin') q = q.eq('azienda_id', profile.azienda_id)

@@ -1,6 +1,6 @@
 # Da fare — l'elenco unico delle cose aperte
 
-> **Aggiornato il 04/12/2026.**
+> **Aggiornato il 10/12/2026.**
 >
 > È l'**unico** posto delle cose aperte di OltreNova (decisione di Francesco, 18/11/2026:
 > «ogni avvio e per ogni aggiornamento lo teniamo bello fresco, sennò ci intoppiamo»).
@@ -40,6 +40,11 @@
 - [ ] Foto in grande anche per il blocco «Immagine» singola e il dettaglio delle vetrine.
 
 ### A4. Difetti piccoli annotati
+- [ ] **Mosaico: righe alte 210 px fisse** — un riquadro con testo lungo viene tagliato (visto il 10/12
+  sulla landing TVB con quattro riquadri su una riga; lì risolto con riquadri larghi, 2×2).
+- [ ] **I moduli creano il contatto con un insert loro**, non da `registraContatto` (lib/crm.js): niente
+  riconoscimento dal telefono né «Nuovo contatto» per le automazioni. La prova del consenso alle
+  comunicazioni ora la salvano (10/12); il resto va riportato alla porta unica.
 - [ ] **Esportazione GDPR lenta**: con l'azienda piena di `probe-enumerazione` ha superato i 30 s
   (deploy del 19/11; la route ne ha 60, la sonda ora aspetta 65). Con un cliente grande rischia il
   timeout: renderla a più passaggi o in parallelo.
@@ -171,6 +176,15 @@
 - [ ] **Contratto art. 28 GDPR** verso i clienti (verificare nei Termini del 31/08, poi un legale).
 
 ### C3. Clienti
+- [ ] **Metodo TVB — landing «Richiedi una call»** (10/12, `tests/costruisci-landing-tvb.mjs`): in
+  **bozza** su www.metodotvb.it/p/richiedi-call + /p/grazie, senza intestazione né piede del sito, testi
+  del cliente (Prompt_Oltrenova_MetodoTVB.md). Modulo «Richiedi una call — landing»: i lead entrano in
+  Contatti (etichetta «Landing richiedi call»), avviso a tvbinvestment@gmail.com, poi /p/grazie.
+  Francesco decide: (1) colori del sito (azzurro/oro, Sora) o quelli del prompt (oro #92792d, nero,
+  Inter) — il tema vale per tutto il sito; (2) l'intestazione fissa «logo + Richiedi una call», che una
+  pagina oggi non sa fare (o nessuna, o quella del sito col menu); (3) segnaposto [RUOLO]/[FOTO]/terzo
+  socio (la pagina Chi siamo ha già nomi e foto) e [FOTO HERO] (ora la prima foto della home);
+  (4) pubblicare: `node costruisci-landing-tvb.mjs --pubblica`. Progetti prima/dopo tenuti fuori.
 - [ ] **Garage 22 — pagina «Open mic»** (04/12, `tests/costruisci-openmic-garage22.mjs`): pubblicata su
   www.garage22terni.it/p/open-mic, nel menu fra Eventi e Contatti, modulo «Open mic — casting» con
   «Di dove sei?» solo a chi risponde «No». Le risposte arrivano a garage22terni@gmail.com. Francesco

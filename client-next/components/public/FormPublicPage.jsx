@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Turnstile from '@/components/Turnstile'
+import { redirectModulo } from '@/lib/redirect-modulo'
 import { completamentoDi } from '@/lib/campo-trappola'
 import { campoVisibile } from '@/lib/form-condizioni'
 
@@ -114,8 +115,8 @@ export default function FormPublicPage() {
       })
       const body = await res.json()
       if (!res.ok) throw new Error(body.error || 'Errore invio')
-      if (body.redirect_url) {
-        window.location.href = body.redirect_url
+      if (redirectModulo(body.redirect_url)) {
+        window.location.href = redirectModulo(body.redirect_url)
       } else {
         setSuccess(true)
       }

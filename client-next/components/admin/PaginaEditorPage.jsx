@@ -1447,6 +1447,15 @@ function FormBuilderBlockEditor({ data, onChange, entityId, entityTipo }) {
           style={{ width: '100%', border: '1px solid #ddd', borderRadius: 8, padding: '8px 10px', fontSize: 13, boxSizing: 'border-box' }}
         />
       </div>
+      <div>
+        <label style={{ display: 'block', fontSize: 11, color: '#666', marginBottom: 4 }}>Testo del pulsante (opzionale)</label>
+        <input
+          value={data.testo_pulsante || ''}
+          onChange={e => onChange('testo_pulsante', e.target.value.slice(0, 60))}
+          placeholder="Invia"
+          style={{ width: '100%', border: '1px solid #ddd', borderRadius: 8, padding: '8px 10px', fontSize: 13, boxSizing: 'border-box' }}
+        />
+      </div>
       {selectedForm && (
         <div style={{ background: '#f0fff4', border: '1px solid #c6f6d5', borderRadius: 8, padding: '8px 12px', fontSize: 12, color: '#276749' }}>
           ✓ Form selezionato: <strong>{selectedForm.nome}</strong> ({selectedForm.attivo ? 'attivo' : 'disattivo'})

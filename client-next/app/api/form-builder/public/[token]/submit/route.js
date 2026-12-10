@@ -210,6 +210,15 @@ export async function POST(request, { params }) {
         .maybeSingle()
 
       const newsletterOptin = (!!form.newsletter_optin && consensoDato) || marketingConsent
+      // La prova del sì alle comunicazioni: quando, con quale frase, da dove
+      // (come fa `registraContatto` in lib/crm.js). La frase è l'etichetta della
+      // casella salvata nel modulo, non quella mandata dal browser.
+      const provaMarketing = marketingConsent ? {
+        marketing_consenso_il: new Date().toISOString(),
+        marketing_consenso_testo: String(marketingCampo.label || 'Acconsento a ricevere comunicazioni commerciali').slice(0, 300),
+        marketing_consenso_fonte: `modulo: ${form.nome || 'senza nome'}`.slice(0, 200),
+        marketing_revoca_il: null, marketing_revoca_fonte: null,
+      } : {}
       // Consenso WhatsApp: casella dedicata, separata da quella privacy. Vale solo
       // se il form lo chiede E la persona l'ha spuntata: mai dedotto da altro.
       const whatsappOptin = !!form.whatsapp_optin && body._whatsapp_optin === true
@@ -218,7 +227,8 @@ export async function POST(request, { params }) {
         emailNonValida = existing.email_non_valida || emailNonValida
         const upd = {}
         if (!existing.email_non_valida && !deliverable) upd.email_non_valida = true
-        if (newsletterOptin && !existing.iscritto_newsletter) upd.iscritto_newsletter = true
+        // Chi era già iscritto tiene la prova che aveva.
+        if (newsletterOptin && !existing.iscritto_newsletter) Object.assign(upd, { iscritto_newsletter: true }, provaMarketing)
         if (whatsappOptin && !existing.whatsapp_optin) {
           upd.whatsapp_optin = true
           upd.whatsapp_optin_il = new Date().toISOString()
@@ -246,6 +256,7 @@ export async function POST(request, { params }) {
             fonte: 'form',
             email_non_valida: emailNonValida,
             iscritto_newsletter: newsletterOptin,
+            ...provaMarketing,
             whatsapp_optin: whatsappOptin,
             whatsapp_optin_il: whatsappOptin ? new Date().toISOString() : null,
             whatsapp_optin_fonte: whatsappOptin ? `form: ${form.nome || 'senza nome'}` : null,
