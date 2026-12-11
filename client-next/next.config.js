@@ -29,6 +29,11 @@ const CSP = [
   'upgrade-insecure-requests',
 ].join('; ')
 
+// Il modulo pubblico (`/form?token=…`) è fatto per stare dentro altri siti: il
+// pannello ne dà il codice `<iframe>`. Solo lì il riquadro è permesso da chiunque;
+// ogni altra pagina, pannello compreso, resta incorniciabile solo da noi.
+const CSP_MODULO = CSP.replace("frame-ancestors 'self'", 'frame-ancestors *')
+
 const securityHeaders = [
   { key: 'Content-Security-Policy', value: CSP },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
@@ -48,7 +53,10 @@ const nextConfig = {
   },
   async headers() {
     return [
-      { source: '/(.*)', headers: securityHeaders },
+      // `/form` è escluso qui (niente X-Frame-Options: SAMEORIGIN, che vieterebbe il
+      // riquadro anche con la CSP permissiva) e riceve le sue intestazioni sotto.
+      { source: '/:path((?!form$).*)', headers: securityHeaders },
+      { source: '/form', headers: securityHeaders.filter(h => h.key !== 'X-Frame-Options' && h.key !== 'Content-Security-Policy').concat({ key: 'Content-Security-Policy', value: CSP_MODULO }) },
       // Il microfono solo nel pannello, per «Dimmi cosa cambiare» nell'editor
       // delle pagine. I siti dei clienti restano senza. A parità di intestazione
       // vale l'ultima regola che corrisponde.
