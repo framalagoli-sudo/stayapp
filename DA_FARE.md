@@ -180,8 +180,8 @@
   keysetter.it coi colori del sito; `tests/costruisci-landing-tvb.mjs`): pubblicata su
   www.metodotvb.it/p/richiedi-call + /p/grazie, senza intestazione né piede. Logo in cima, titolo-domanda,
   ROI in evidenza, soci («ci mettiamo la faccia»), cosa facciamo, confronto con l'affitto, perché noi,
-  modulo. Restano: (1) le **foto prima/dopo** di un immobile (il blocco c'è, sul sito compare quando le
-  carichi dall'editor); (2) Francesco rilegge i testi scritti da Ettore (titolo, confronto con l'affitto).
+  modulo. Restano: (1) le **foto prima/dopo** di un immobile (il blocco c'è, con titolo e testo già scritti;
+  sul sito compare quando Francesco carica le due foto dall'editor); (2) Francesco rilegge i testi scritti da Ettore (titolo, confronto con l'affitto).
   Lo script tiene lo stato della pagina; `--slug=prova` costruisce una copia in bozza.
 - [ ] **Garage 22 — pagina «Open mic»** (04/12, `tests/costruisci-openmic-garage22.mjs`): pubblicata su
   www.garage22terni.it/p/open-mic, nel menu fra Eventi e Contatti, modulo «Open mic — casting» con

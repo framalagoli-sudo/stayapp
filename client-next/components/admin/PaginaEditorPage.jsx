@@ -671,6 +671,8 @@ function BlockEditor({ block, onChange, entityId, entityTipo }) {
     )
     case 'before_after': return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <Field label="Titolo (opz.)" value={data.titolo} onChange={v => upd('titolo', v)} />
+        <Field label="Testo sotto il titolo (opz.)" value={data.sottotitolo} onChange={v => upd('sottotitolo', v)} multiline rows={3} />
         {['before', 'after'].map(side => {
           const key = `${side}_url`
           return (

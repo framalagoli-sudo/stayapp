@@ -1071,7 +1071,7 @@ function CountUp({ value, style }) {
 }
 
 // Confronto prima/dopo con maniglia trascinabile (clip-path).
-function BeforeAfter({ block, primary, id, className, style, children }) {
+function BeforeAfter({ block, primary, heading, id, className, style, children }) {
   const d = block.data || {}
   const [pos, setPos] = useState(50)
   const ref = useRef(null)
@@ -1081,6 +1081,10 @@ function BeforeAfter({ block, primary, id, className, style, children }) {
     <section id={id} className={className} style={{ padding: '72px 0', background: 'var(--sup)', ...style }}>
       {children}
       <div className="lbr-section">
+        {/* Titolo e testo stanno nel blocco, non in un blocco a parte: compaiono solo
+            insieme alle due foto, invece di restare un titolo con niente sotto. */}
+        {d.titolo && <h2 style={{ fontFamily: heading, fontSize: 'clamp(26px,4vw,42px)', fontWeight: 700, textAlign: 'center', color: 'var(--txt)', margin: '0 auto', maxWidth: 860, marginBottom: d.sottotitolo ? 14 : 36 }} {...ricco(d.titolo)} />}
+        {d.sottotitolo && <p style={{ textAlign: 'center', color: 'var(--txt-medio)', fontSize: 17, lineHeight: 1.6, maxWidth: 680, margin: '0 auto 36px' }} {...ricco(d.sottotitolo)} />}
         <div ref={ref} style={{ position: 'relative', width: '100%', aspectRatio: '16/9', overflow: 'hidden', borderRadius: 16, userSelect: 'none', touchAction: 'none', cursor: 'ew-resize' }}
           onMouseDown={e => move(e.clientX)} onMouseMove={e => e.buttons === 1 && move(e.clientX)}
           onTouchStart={e => move(e.touches[0].clientX)} onTouchMove={e => move(e.touches[0].clientX)}>
@@ -1764,7 +1768,7 @@ export default function LandingBlockRenderer({ blocks: blocchiSalvati, entity, e
       }
 
       case 'before_after':
-        return <BeforeAfter key={block.id} block={block} primary={primary} />
+        return <BeforeAfter key={block.id} block={block} primary={primary} heading={heading} />
 
       case 'countdown':
         return <Countdown key={block.id} block={block} primary={primary} heading={heading} inverted={inverted} />

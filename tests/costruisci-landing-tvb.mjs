@@ -123,7 +123,9 @@ try {
     ] } },
     // Prima e dopo: sul sito compare solo quando ci sono le due foto (si caricano
     // dall'editor con un clic); fino ad allora la sezione non si vede.
-    { id: id(), type: 'before_after', data: { before_url: '', after_url: '', before_label: 'Prima', after_label: 'Dopo' } },
+    { id: id(), type: 'before_after', data: { before_url: '', after_url: '', before_label: 'Prima', after_label: 'Dopo',
+      titolo: 'Un esempio di come prendiamo un immobile <mark>e cosa lo facciamo diventare.</mark>',
+      sottotitolo: 'Il valore di un\'operazione nasce qui: acquistiamo immobili da riqualificare in zone richieste, li progettiamo e li ristrutturiamo con imprese di fiducia, e li rivendiamo per quello che sono diventati. La differenza tra il prima e il dopo è l\'utile che dividiamo con i partner.<br><small>Trascina la maniglia per confrontare le due foto.</small>' } },
     { id: id(), type: 'steps', data: { titolo: 'Come partecipi', items: [
       { id: id(), icon: 'phone', title: 'Prenota la call', text: 'Ci racconti i tuoi obiettivi e ti spieghiamo come lavoriamo e come valutiamo le opportunità.' },
       { id: id(), icon: 'briefcase', title: 'Valuti l\'operazione', text: 'Ti presentiamo l\'operazione in corso: immobile, progetto, costi, tempi e scenario di vendita. Decidi tu, con tutti i numeri in mano.' },

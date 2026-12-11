@@ -948,6 +948,7 @@ Testo: onChange locale → onBlur propaga. Select/toggle/file: onChange diretto.
     - **La casella «comunicazioni» (`consenso_marketing`) ora salva la prova** — `marketing_consenso_il/_testo/_fonte`, chiude una revoca — come `registraContatto`. La frase è l'etichetta salvata nel modulo, mai quella del browser. Chi era già iscritto tiene la prova che aveva. ⚠️ Il modulo crea ancora il contatto con un insert suo, non dalla porta unica (DA_FARE A4).
     - Una pagina con «nascondi intestazione/piede» (`hide_header`/`hide_footer`) è la landing: oggi o c'è l'intestazione del sito col menu o niente. L'intestazione ridotta (solo logo + un pulsante) non esiste.
     - **Copertina, due opzioni per le landing** (11/12): `hero.logo` = il logo in cima (su fondo scuro quello per i fondi scuri, `logoForBackground`), e la «Solo titolo» (`layout: 'tipo'`) segue «Allineamento: centro» (`.lbr-hero-tipo`, `.lbr-riga`). Spente di default: nessun sito cambia.
+    - **Prima/Dopo** ha `titolo` e `sottotitolo` suoi (11/12): stanno nel blocco e non in un blocco Titolo a parte perché il blocco senza le due foto non si disegna, e un titolo da solo resterebbe sul sito con niente sotto.
     - **Tabella**: le caselle hanno `overflow-wrap: break-word`, non `anywhere` — in una tabella `anywhere` abbassa la larghezza minima delle colonne e da telefono le parole si spezzavano a metà («Affitt-o»).
 ---
 
