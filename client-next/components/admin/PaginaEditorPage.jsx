@@ -343,6 +343,10 @@ function BlockEditor({ block, onChange, entityId, entityTipo }) {
             <option value="tipo">Solo titolo — parole enormi su fondo scuro, senza foto</option>
           </select>
         </div>
+        <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: 13 }}>
+          <input type="checkbox" checked={!!data.logo} onChange={e => upd('logo', e.target.checked)} />
+          Mostra il logo in cima (utile se la pagina non ha l'intestazione)
+        </label>
         {data.layout && <Field label="Riga piccola sopra il titolo (opz.)" value={data.occhiello} onChange={v => upd('occhiello', v)} placeholder="es. Dal 1998 a Terni" />}
         <Field label="Titolo principale" value={data.title} onChange={v => upd('title', v)} />
         <Field label="Tagline / Sottotitolo" value={data.tagline} onChange={v => upd('tagline', v)} />

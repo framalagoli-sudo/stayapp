@@ -947,6 +947,8 @@ Testo: onChange locale → onBlur propaga. Select/toggle/file: onChange diretto.
     - **«Testo del pulsante»** nel blocco Modulo (`data.testo_pulsante`, max 60): vuoto = «Invia» come prima. Sta nel blocco, non nel modulo: lo stesso modulo può stare in due pagine con due inviti diversi.
     - **La casella «comunicazioni» (`consenso_marketing`) ora salva la prova** — `marketing_consenso_il/_testo/_fonte`, chiude una revoca — come `registraContatto`. La frase è l'etichetta salvata nel modulo, mai quella del browser. Chi era già iscritto tiene la prova che aveva. ⚠️ Il modulo crea ancora il contatto con un insert suo, non dalla porta unica (DA_FARE A4).
     - Una pagina con «nascondi intestazione/piede» (`hide_header`/`hide_footer`) è la landing: oggi o c'è l'intestazione del sito col menu o niente. L'intestazione ridotta (solo logo + un pulsante) non esiste.
+    - **Copertina, due opzioni per le landing** (11/12): `hero.logo` = il logo in cima (su fondo scuro quello per i fondi scuri, `logoForBackground`), e la «Solo titolo» (`layout: 'tipo'`) segue «Allineamento: centro» (`.lbr-hero-tipo`, `.lbr-riga`). Spente di default: nessun sito cambia.
+    - **Tabella**: le caselle hanno `overflow-wrap: break-word`, non `anywhere` — in una tabella `anywhere` abbassa la larghezza minima delle colonne e da telefono le parole si spezzavano a metà («Affitt-o»).
 ---
 
 ## Roadmap

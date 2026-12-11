@@ -176,15 +176,13 @@
 - [ ] **Contratto art. 28 GDPR** verso i clienti (verificare nei Termini del 31/08, poi un legale).
 
 ### C3. Clienti
-- [ ] **Metodo TVB — landing «Richiedi una call»** (10/12, `tests/costruisci-landing-tvb.mjs`): in
-  **bozza** su www.metodotvb.it/p/richiedi-call + /p/grazie, senza intestazione né piede del sito, testi
-  del cliente (Prompt_Oltrenova_MetodoTVB.md). Modulo «Richiedi una call — landing»: i lead entrano in
-  Contatti (etichetta «Landing richiedi call»), avviso a tvbinvestment@gmail.com, poi /p/grazie.
-  Francesco decide: (1) colori del sito (azzurro/oro, Sora) o quelli del prompt (oro #92792d, nero,
-  Inter) — il tema vale per tutto il sito; (2) l'intestazione fissa «logo + Richiedi una call», che una
-  pagina oggi non sa fare (o nessuna, o quella del sito col menu); (3) segnaposto [RUOLO]/[FOTO]/terzo
-  socio (la pagina Chi siamo ha già nomi e foto) e [FOTO HERO] (ora la prima foto della home);
-  (4) pubblicare: `node costruisci-landing-tvb.mjs --pubblica`. Progetti prima/dopo tenuti fuori.
+- [ ] **Metodo TVB — landing «Richiedi una call»** (rifatta l'11/12 coi feedback dei soci, stile
+  keysetter.it coi colori del sito; `tests/costruisci-landing-tvb.mjs`): pubblicata su
+  www.metodotvb.it/p/richiedi-call + /p/grazie, senza intestazione né piede. Logo in cima, titolo-domanda,
+  ROI in evidenza, soci («ci mettiamo la faccia»), cosa facciamo, confronto con l'affitto, perché noi,
+  modulo. Restano: (1) le **foto prima/dopo** di un immobile (il blocco c'è, sul sito compare quando le
+  carichi dall'editor); (2) Francesco rilegge i testi scritti da Ettore (titolo, confronto con l'affitto).
+  Lo script tiene lo stato della pagina; `--slug=prova` costruisce una copia in bozza.
 - [ ] **Garage 22 — pagina «Open mic»** (04/12, `tests/costruisci-openmic-garage22.mjs`): pubblicata su
   www.garage22terni.it/p/open-mic, nel menu fra Eventi e Contatti, modulo «Open mic — casting» con
   «Di dove sei?» solo a chi risponde «No». Le risposte arrivano a garage22terni@gmail.com. Francesco

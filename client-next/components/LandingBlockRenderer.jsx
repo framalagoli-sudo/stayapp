@@ -33,6 +33,7 @@ import { focalValido, formaScheda, rapportoOppure } from '@/lib/formati-foto'
 import { oraLocale } from '@/lib/fuso'
 import { stileTitoli } from '@/lib/fonts'
 import { eScuro, variabiliPagina } from '@/lib/superficie'
+import { logoForBackground } from '@/lib/color'
 import { resolveSiteTheme } from '@/lib/siteTheme'
 import { completamentoDi } from '@/lib/campo-trappola'
 import { campoVisibile } from '@/lib/form-condizioni'
@@ -1372,8 +1373,8 @@ export default function LandingBlockRenderer({ blocks: blocchiSalvati, entity, e
         const focal = d.focal || 'center'
         // Due impaginazioni oltre a quella di sempre (la foto a tutto schermo).
         // Senza `layout` la copertina resta com'è: i siti online non cambiano.
-        const pulsanti = (chiaro) => (
-          <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginTop: 34 }}>
+        const pulsanti = (chiaro, riga) => (
+          <div className={riga ? 'lbr-riga' : undefined} style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginTop: 34 }}>
             {d.cta1_text && d.cta1_url && (
               <a href={siteHref(d.cta1_url)} style={{ display: 'inline-block', padding: '16px 34px', background: primary, color: readableOn('#ffffff', primary, '#1a1a2e'), borderRadius: 50, fontWeight: 700, fontSize: 16, textDecoration: 'none', boxShadow: `0 10px 30px ${primary}55` }}>{d.cta1_text}</a>
             )}
@@ -1388,17 +1389,24 @@ export default function LandingBlockRenderer({ blocks: blocchiSalvati, entity, e
             <span>{d.occhiello}</span>
           </div>
         ) : null
+        // Il logo in cima alla copertina (`d.logo`), per le pagine senza intestazione
+        // (le landing): su fondo scuro la versione per i fondi scuri, se c'è.
+        const logoCopertina = (scuro, centro) => {
+          const src = d.logo ? logoForBackground(entity, scuro) : null
+          return src ? <img src={src} alt={entity?.name || ''} style={{ display: 'block', height: 'clamp(44px,6vw,64px)', width: 'auto', maxWidth: 260, objectFit: 'contain', marginBottom: 28, ...(centro ? { marginLeft: 'auto', marginRight: 'auto' } : {}) }} /> : null
+        }
 
         // «Solo titolo»: parole enormi su un fondo scuro con due luci del colore del sito.
         if (d.layout === 'tipo') return (
           <section key={block.id} style={{ position: 'relative', minHeight: h, display: 'flex', alignItems: 'center', background: '#0a0a12', overflow: 'hidden' }}>
             <div aria-hidden="true" style={{ position: 'absolute', inset: 0, background: `radial-gradient(48% 60% at 12% 18%, ${primary}66 0%, ${primary}00 70%), radial-gradient(42% 55% at 92% 88%, ${sec}55 0%, ${sec}00 70%)` }} />
             <div aria-hidden="true" style={{ position: 'absolute', inset: 0, backgroundImage: 'linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px)', backgroundSize: '72px 72px', WebkitMaskImage: 'radial-gradient(75% 75% at 50% 40%, #000 0%, transparent 100%)', maskImage: 'radial-gradient(75% 75% at 50% 40%, #000 0%, transparent 100%)' }} />
-            <div className="lbr-section" style={{ position: 'relative', zIndex: 1, width: '100%', padding: '120px 24px 96px', boxSizing: 'border-box' }}>
+            <div className="lbr-section lbr-hero-tipo" style={{ position: 'relative', zIndex: 1, width: '100%', padding: '120px 24px 96px', boxSizing: 'border-box' }}>
+              {logoCopertina(true, block.style?.align === 'center')}
               {occhiello(true)}
               {d.title && <h1 style={{ fontFamily: heading, fontSize: 'clamp(42px,8.2vw,118px)', fontWeight: 700, color: '#fff', lineHeight: 0.98, letterSpacing: '-0.03em', margin: 0, maxWidth: 1000, overflowWrap: 'anywhere' }} {...ricco(d.title)} />}
               {d.tagline && <p style={{ fontSize: 'clamp(17px,2vw,22px)', color: 'rgba(255,255,255,0.74)', lineHeight: 1.55, maxWidth: 600, margin: '30px 0 0' }} {...ricco(d.tagline)} />}
-              {pulsanti(true)}
+              {pulsanti(true, true)}
             </div>
           </section>
         )
@@ -1410,6 +1418,7 @@ export default function LandingBlockRenderer({ blocks: blocchiSalvati, entity, e
             <div aria-hidden="true" style={{ position: 'absolute', width: 680, height: 680, right: '-10%', top: '-22%', borderRadius: '50%', background: `radial-gradient(circle, ${primary}30 0%, ${primary}00 68%)`, pointerEvents: 'none' }} />
             <div className="lbr-section lbr-hero-split" style={{ position: 'relative' }}>
               <div style={{ minWidth: 0 }}>
+                {logoCopertina(sitoScuro, false)}
                 {occhiello(false)}
                 {d.title && <h1 style={{ fontFamily: heading, fontSize: 'clamp(38px,5.4vw,72px)', fontWeight: 700, color: 'var(--txt)', lineHeight: 1.04, letterSpacing: '-0.02em', margin: 0, overflowWrap: 'anywhere' }} {...ricco(d.title)} />}
                 {d.tagline && <p style={{ fontSize: 'clamp(16px,1.7vw,20px)', color: 'var(--txt-medio)', lineHeight: 1.6, maxWidth: 520, margin: '24px 0 0' }} {...ricco(d.tagline)} />}
@@ -1431,6 +1440,7 @@ export default function LandingBlockRenderer({ blocks: blocchiSalvati, entity, e
               : bgImg && <img src={bgImg} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: focal }} />}
             <div style={{ position: 'absolute', inset: 0, background: `rgba(0,0,0,${d.overlay_opacity ?? 0.5})` }} />
             <div className="lbr-allinea" style={{ position: 'relative', zIndex: 1, textAlign: 'center', padding: '80px 24px', maxWidth: 860, margin: '0 auto', width: '100%' }}>
+              {logoCopertina(true, true)}
               {d.title && <h1 style={{ fontFamily: heading, fontSize: 'clamp(36px,6vw,72px)', fontWeight: 700, color: '#fff', lineHeight: 1.1, marginBottom: 20 }} {...ricco(d.title)} />}
               {d.tagline && <p style={{ fontSize: 'clamp(16px,2.5vw,22px)', color: 'rgba(255,255,255,0.82)', lineHeight: 1.5, maxWidth: 640, margin: '0 auto 40px' }} {...ricco(d.tagline)} />}
               <div className="lbr-riga" style={{ display: 'flex', gap: 16, justifyContent: 'center', flexWrap: 'wrap', marginTop: 8 }}>
@@ -1615,6 +1625,9 @@ export default function LandingBlockRenderer({ blocks: blocchiSalvati, entity, e
         const risalto = j => evid && j === evid ? { background: inverted ? 'rgba(0,0,0,0.14)' : `${primary}14` } : null
         const colonne = Array.from({ length: n }, (_, j) => j)
         // «✓» e «✗» scritti in una cella diventano il segno.
+        // `break-word` e non `anywhere`: in una tabella `anywhere` abbassa la larghezza
+        // minima delle colonne e il browser spezza le parole a metà («Affitt-o») pur di
+        // allargarne un'altra. Così una parola resta intera e, se non ci sta, la tabella scorre.
         const cella = v => /^[✓✔]$/.test(v) ? <Check size={18} strokeWidth={1.5} color={inverted ? '#ffffff' : `var(--icon-color, ${primary})`} aria-label={lang === 'en' ? 'Yes' : 'Sì'} />
           : /^[✗✕×]$/.test(v) ? <X size={18} strokeWidth={1.5} color={`var(--segni, ${cTenue})`} aria-label="No" /> : v
         return (
@@ -1627,7 +1640,7 @@ export default function LandingBlockRenderer({ blocks: blocchiSalvati, entity, e
                     <thead>
                       <tr>
                         {colonne.map(j => (
-                          <th key={j} scope="col" style={{ padding: '14px 16px', textAlign: j ? 'center' : 'left', fontFamily: heading, fontSize: 16, fontWeight: 700, color: cTitle, borderBottom: `2px solid ${cBordo}`, overflowWrap: 'anywhere', ...risalto(j) }}>{teste[j] || ''}</th>
+                          <th key={j} scope="col" style={{ padding: '14px 16px', textAlign: j ? 'center' : 'left', fontFamily: heading, fontSize: 16, fontWeight: 700, color: cTitle, borderBottom: `2px solid ${cBordo}`, overflowWrap: 'break-word', ...risalto(j) }}>{teste[j] || ''}</th>
                         ))}
                       </tr>
                     </thead>
@@ -1637,7 +1650,7 @@ export default function LandingBlockRenderer({ blocks: blocchiSalvati, entity, e
                       <tr key={r.id || i}>
                         {colonne.map(j => {
                           const v = typeof r.celle[j] === 'string' ? r.celle[j] : ''
-                          const base = { padding: '13px 16px', borderTop: i ? `1px solid ${cBordo}` : undefined, overflowWrap: 'anywhere' }
+                          const base = { padding: '13px 16px', borderTop: i ? `1px solid ${cBordo}` : undefined, overflowWrap: 'break-word' }
                           return j === 0
                             ? <th key={j} scope="row" style={{ ...base, textAlign: 'left', fontWeight: 600, color: cTitle }}>{v}</th>
                             : <td key={j} style={{ ...base, textAlign: 'center', color: cBody || 'var(--txt-medio)', fontWeight: evid === j ? 600 : 400, ...risalto(j) }}>{cella(v)}</td>
@@ -2929,6 +2942,8 @@ export default function LandingBlockRenderer({ blocks: blocchiSalvati, entity, e
         .lbr-al-right .lbr-allinea, .lbr-al-right .lbr-allinea > * { margin-left: auto !important; margin-right: 0 !important; }
         .lbr-al-left  .lbr-riga { justify-content: flex-start !important; }
         .lbr-al-right .lbr-riga { justify-content: flex-end !important; }
+        .lbr-al-center .lbr-hero-tipo { text-align: center; }
+        .lbr-al-center .lbr-riga { justify-content: center !important; }
         .lbr-gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
         .lbr-ft { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
         .lbr-recapiti { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 48px; align-items: stretch; }
