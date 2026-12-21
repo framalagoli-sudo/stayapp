@@ -4,16 +4,18 @@
 export default {
   voce: 'eventi',
   titolo: 'Eventi',
-  rivista: '2026-11-25',
+  rivista: '2026-12-21',
   percorsi: ['/admin/eventi'],
   pagine: [
     'components/admin/eventi/EventiListPage.jsx',
     'components/admin/eventi/EventoEditPage.jsx',
+    'components/admin/eventi/DuplicaEvento.jsx',
     'components/admin/eventi/EventoPrenotazioniPage.jsx',
     'components/admin/ChiediPagamento.jsx',
   ],
   pulsanti: [
     'Nuovo evento', 'In programma', 'Passati', 'Prenotazioni →', 'Crea evento', 'Salva modifiche', 'Copertina',
+    'Duplica', 'Crea la copia', 'Come funziona', 'Aggiungi una riga',
     'Il prezzo, come lo vede chi guarda', 'Gratuito', 'Una cifra', 'Lo scrivo io', 'Cosa comprende il prezzo',
     'Il pulsante di prenotazione', 'Posti disponibili', 'Di cui tenuti per il telefono', 'Quanto si paga prenotando (%)',
     'Mostra quanti posti restano', 'Sempre', 'Quando stanno finendo', 'Mai',
@@ -33,8 +35,25 @@ export default {
       testo: [
         'Premi «Nuovo evento», scrivi titolo, data e ora, descrizione e luogo, e premi «Crea evento». La «Copertina» si carica dopo il primo salvataggio.',
         'In «Il prezzo, come lo vede chi guarda» scegli cosa si legge sul sito: «Gratuito», «Una cifra» (quella del prezzo base) oppure «Lo scrivo io» (per esempio «alla carta»). Se non scegli niente, il prezzo non compare.',
-        'In «Cosa comprende il prezzo» scrivi in una riga cosa si compra (per esempio «Cena + spettacolo dal vivo»): si legge sotto il prezzo, nel riepilogo prima di pagare, alla cassa e nell’email di conferma.',
+        'In «Cosa comprende il prezzo» scrivi in una riga cosa si compra (per esempio «Cena + spettacolo dal vivo»): si legge nel riquadro «Come funziona» in cima alla pagina, nel riepilogo prima di pagare, alla cassa e nell’email di conferma.',
         'Perché il pubblico lo veda accendi «Pubblicato» e salva con «Salva modifiche».',
+      ],
+    },
+    {
+      titolo: 'Il riquadro «Come funziona»',
+      testo: [
+        'Sulla pagina dell’evento, subito sotto il titolo, c’è un riquadro «Come funziona» che chi arriva legge prima della descrizione.',
+        'Una parte la scriviamo noi da quello che imposti: il prezzo, cosa comprende (o le proposte coi loro prezzi), come si paga («20% alla prenotazione, il resto sul posto», «Si paga sul posto») e fino a quando si annulla. Non serve ripeterlo nella descrizione: se cambi un’impostazione, il riquadro cambia da solo e non resta una frase vecchia.',
+        'Il resto lo scrivi tu nel campo «Come funziona», sotto il titolo nell’editor: fino a cinque righe brevi, per esempio «Il live show è offerto da noi» o «Spettacolo per adulti». Con «Aggiungi una riga» ne metti un’altra.',
+        'Le condizioni sotto il pulsante restano tue e libere: se ci scrivi anche fino a quando si annulla, controlla che dica lo stesso termine che hai impostato, perché il riquadro mostra quello impostato.',
+      ],
+    },
+    {
+      titolo: 'Duplicare un evento',
+      testo: [
+        'Per una serata uguale a un’altra premi «Duplica»: lo trovi su ogni evento dell’elenco (anche fra i passati) e in cima alla pagina dell’evento.',
+        'Scegli il titolo e la data (ti proponiamo una settimana dopo, alla stessa ora) e premi «Crea la copia». Copiamo l’ultima versione salvata: descrizione, «Come funziona», prezzi e proposte, posti, acconto, pulsante e condizioni, annullamento e avvisi.',
+        'Non copiamo la locandina e le prenotazioni. La copia nasce in bozza: caricale la locandina, cambia quello che serve e accendi «Pubblicato».',
       ],
     },
     {

@@ -22,6 +22,7 @@
 - [L'AI non inventa fatti](feedback_niente_fatti_inventati_ai.md) — recensioni inventate rifiutate
 
 ## Sessioni
+- [21/12 eventi: come funziona, duplica, colori del sito](project_session_2026_12_21.md)
 - [29/11 Search Console automatica (piano), 525 inesistente](project_session_2026_11_29.md)
 - [25/11 mostra posti sugli eventi, consigli newsletter](project_session_2026_11_25.md)
 - [21–23/11 eventi con opzioni (Garage 22)](project_session_2026_11_21_23.md)

@@ -23,6 +23,8 @@ import CampoPosti, { numeroPosti } from './CampoPosti'
 import SceltaOpzioni from './SceltaOpzioni'
 import RiepilogoPrenotazione from './RiepilogoPrenotazione'
 import SpuntaPromozioni from './SpuntaPromozioni'
+import ComeFunziona from './ComeFunziona'
+import { termineAnnullamento, fraseAnnullamento, entroIlTermine } from '@/lib/annullamento-regole'
 import ServicesTab from './ServicesTab'
 import MenuTab from '@/components/MenuTab'
 import { sezioniOspite, etichettaSezione } from '@/lib/funzioni'
@@ -787,6 +789,11 @@ function EventoDetailView({ evento, onBack, privacyUrl = null, primary, textColo
 
   const cardBg = isDark ? '#1e1e32' : '#fff'
   const border = isDark ? 'rgba(255,255,255,0.08)' : '#f0f0f0'
+  // Fino a quando si annulla, nel fuso del locale: come nella pagina dell'evento.
+  const termine = entroIlTermine(evento) ? termineAnnullamento(evento) : null
+  const fraseTermine = termine ? fraseAnnullamento(evento, oraLocale(termine.toISOString(), evento.fuso, {
+    day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', locale: lang === 'en' ? 'en-GB' : 'it-IT',
+  }), lang) : null
   const inp = { width: '100%', padding: '10px 12px', borderRadius: 8, border: `1px solid ${isDark ? 'rgba(255,255,255,0.15)' : '#ddd'}`, background: isDark ? 'rgba(255,255,255,0.07)' : '#fff', color: textColor, fontSize: 14, boxSizing: 'border-box', marginBottom: 8 }
 
   return (
@@ -811,6 +818,10 @@ function EventoDetailView({ evento, onBack, privacyUrl = null, primary, textColo
           {evento.posti_online != null && evento.posti_visibili !== false && <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 13, color: subText }}><Users size={13} strokeWidth={1.5} color={`var(--icon-color, ${primary})`} /> {evento.posti_online} posti</span>}
         </div>
 
+        {/* Come funziona: lo stesso riquadro della pagina dell'evento, nei colori dell'app. */}
+        <ComeFunziona evento={evento} lang={lang} primary={primary} fraseTermine={fraseTermine} raggio={radius || 14}
+          colori={{ testo: textColor, tenue: subText, superficie: cardBg, bordo: border }} />
+
         {evento.description && <p style={{ margin: '0 0 20px', fontSize: 14, color: subText, lineHeight: 1.6, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }} {...ricco(evento.description)} />}
 
         {/* Prenotazione */}
@@ -825,12 +836,6 @@ function EventoDetailView({ evento, onBack, privacyUrl = null, primary, textColo
           <div style={{ fontWeight: 800, fontSize: 22, color: primary, marginBottom: 16 }}>
             {(() => { const pkg = (evento.packages || []).find(p => p.id === pkgId); return prezzoPersona(evento, pkg?.price, { gratuito: tr('free', lang), perPersona: lang === 'en' ? '/ person' : '/ persona', da: lang === 'en' ? 'from' : 'da' }) })()}
           </div>
-          )}
-          {evento.comprende && !conOpzioni && (
-            <div data-comprende style={{ background: `color-mix(in srgb, ${primary} 8%, transparent)`, borderLeft: `3px solid ${primary}`, borderRadius: 10, padding: '10px 12px', margin: '-6px 0 16px' }}>
-              <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: subText, marginBottom: 3 }}>{lang === 'en' ? 'The price includes' : 'Il prezzo comprende'}</div>
-              <p style={{ fontSize: 14, fontWeight: 500, color: textColor, lineHeight: 1.5, margin: 0, overflowWrap: 'anywhere' }}>{evento.comprende}</p>
-            </div>
           )}
 
           {done ? (

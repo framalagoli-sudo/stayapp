@@ -92,7 +92,7 @@ try {
   const grezzo = await (await fetch(`${BASE}/eventi/${ev.id}`)).text()
   ok(grezzo.includes(COMPRENDE.replace('+', '+')), 'la riga è già nell\'HTML del server (la leggono anche i motori)')
   const grezzoSenza = await (await fetch(`${BASE}/eventi/${senza.id}`)).text()
-  ok(!grezzoSenza.includes('data-comprende'), 'un evento senza riga non mostra niente')
+  ok(!grezzoSenza.includes('data-tessera="comprende"'), 'un evento senza riga non mostra niente')
 
   const apri = async (indirizzo, larg) => {
     const ctx = await browser.newContext({ locale: 'it-IT', viewport: { width: larg, height: 900 } })
@@ -115,8 +115,9 @@ try {
 
   for (const larg of [1280, 390]) {
     const { page, ctx, errori } = await apri(`${BASE}/eventi/${ev.id}`, larg)
-    const riga = page.locator('[data-comprende] p')
-    ok(await riga.isVisible() && (await riga.innerText()) === COMPRENDE, `${larg}px: sotto il prezzo si legge «${COMPRENDE}»`)
+    // Dal 21/12 la riga sta nel riquadro «Come funziona», sotto il titolo.
+    const riga = page.locator('[data-tessera="comprende"] > div > div').last()
+    ok(await riga.isVisible() && (await riga.innerText()) === COMPRENDE, `${larg}px: nel riquadro «Come funziona» si legge «${COMPRENDE}»`)
     const fuori = await riga.evaluate(el => el.getBoundingClientRect().right > window.innerWidth + 1)
     ok(!fuori, `${larg}px: la riga sta nello schermo`)
     if (FOTO) await riga.locator('xpath=..').screenshot({ path: `${FOTO}/comprende-riquadro-${larg}.png` })
@@ -133,13 +134,11 @@ try {
   console.log('\n3. CON UN PACCHETTO')
   {
     const { page, ctx } = await apri(`${BASE}/eventi/${pkgEv.id}`, 1280)
-    ok((await page.locator('[data-comprende] p').innerText()) === 'Spettacolo dal vivo', 'la riga generale sotto il prezzo')
-    await page.getByText('Con cena', { exact: true }).click()
-    await riempi(page)
-    await page.getByRole('button', { name: /^Prenota/ }).click()
-    const riep = page.locator('[data-riepilogo-comprende]')
-    await riep.waitFor({ timeout: 15000 }).catch(() => {})
-    ok((await riep.innerText().catch(() => '')).replace(/\s+/g, ' ') === 'Comprende: Con cena — Menù fisso · Spettacolo dal vivo', 'riepilogo: pacchetto scelto + riga generale')
+    // Con le opzioni la riga generale non si usa (24/11): nel riquadro ci sono
+    // le proposte, ognuna con quello che comprende.
+    ok(!(await page.locator('[data-tessera="comprende"]').count()), 'con le opzioni nessuna riga generale')
+    const proposte = await page.locator('[data-tessera="proposte"]').innerText().catch(() => '')
+    ok(/Con cena/.test(proposte) && /Menù fisso/.test(proposte), 'nel riquadro la proposta con quello che comprende')
     await ctx.close()
   }
 
@@ -160,8 +159,8 @@ try {
   {
     const { page, ctx } = await apri(`${BASE}/eventi/${ev.id}`, 1280)
     const xss = await page.evaluate(() => window.__xss)
-    const img = await page.locator('[data-comprende] img, [data-comprende] script').count()
-    ok(!xss && img === 0 && (await page.locator('[data-comprende]').innerText()).includes('<img'), 'si legge come testo, nessun codice eseguito')
+    const img = await page.locator('[data-come-funziona] img, [data-come-funziona] script').count()
+    ok(!xss && img === 0 && (await page.locator('[data-tessera="comprende"]').innerText()).includes('<img'), 'si legge come testo, nessun codice eseguito')
     await ctx.close()
   }
 } catch (e) {

@@ -8,8 +8,10 @@ import { FocalPointPicker } from '@/components/admin/FocalPointPicker'
 import { SelettoreFormato } from '@/components/admin/SelettoreFormato'
 import { perCampoDataOra, daCampoDataOra } from '@/lib/fuso'
 import { modoPosti, sogliaPosti, SOGLIA_PREDEFINITA } from '@/lib/mostra-posti'
-import { Trash2, Plus, X, Upload, Share2 } from 'lucide-react'
+import { RIGHE_MASSIME, LUNGHEZZA_RIGA } from '@/lib/come-funziona'
+import { Trash2, Plus, X, Upload, Share2, Copy } from 'lucide-react'
 import PostSocialModal from '../../../components/admin/PostSocialModal'
+import DuplicaEvento from './DuplicaEvento'
 
 const INCLUDES_OPTIONS = [
   { key: 'cena',       label: 'Cena' },
@@ -46,7 +48,7 @@ export default function EventoEditPage() {
     // parte sempre esplicito, quindi un evento creato dal pannello nascerebbe
     // spento comunque. Le due righe si muovono insieme.
     notify_owner_on_booking: true, send_guest_confirmation: true,
-    cta_label: '', cta_condizioni: '', comprende: '',
+    cta_label: '', cta_condizioni: '', comprende: '', come_funziona: [],
     mostra_prezzo: true, mostra_prezzo_pagina: true, prezzo_testo: '', prezzo_modo: '', acconto_percentuale: 0,
     prenotazioni_chiuse: false, prenotazioni_chiuse_testo: '', telefono_obbligatorio: false,
     // Un evento nuovo nasce con l'annullamento fino a 24 ore prima e con la
@@ -62,6 +64,7 @@ export default function EventoEditPage() {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState(null)
   const [showPostModal, setShowPostModal] = useState(false)
+  const [duplica, setDuplica] = useState(false)
   // Un evento che c'è già si mostra solo quando i suoi dati sono arrivati.
   // Prima il modulo compariva vuoto e la lettura, arrivando, sovrascriveva
   // quello che si era scritto nel frattempo.
@@ -93,6 +96,7 @@ export default function EventoEditPage() {
           cta_label:       ev.cta_label || '',
           cta_condizioni:  ev.cta_condizioni || '',
           comprende:       ev.comprende || '',
+          come_funziona:   Array.isArray(ev.come_funziona) ? ev.come_funziona : [],
           acconto_percentuale:  ev.acconto_percentuale ?? 0,
           mostra_prezzo:        ev.mostra_prezzo ?? true,
           mostra_prezzo_pagina: ev.mostra_prezzo_pagina ?? true,
@@ -162,6 +166,44 @@ export default function EventoEditPage() {
       ? pkg.includes.filter(k => k !== key)
       : [...pkg.includes, key]
     updatePkg(pkgId, { includes })
+  }
+
+  // «Come funziona» (migration 150): le righe del locale, nel riquadro sotto il
+  // titolo. Prezzo, cosa comprende, quota e annullamento li scrive la pagina
+  // dalle impostazioni: qui si dice solo il resto, e lo si dice prima, perché
+  // scritti anche a mano finirebbero per contraddirle.
+  function renderComeFunziona() {
+    const righe = form.come_funziona
+    const cambia = (i, v) => set('come_funziona', righe.map((r, k) => k === i ? v : r))
+    return (
+      <div style={fieldWrap} data-campo-come-funziona>
+        <label style={lbl}>Come funziona</label>
+        <p style={{ margin: '0 0 10px', fontSize: 12, color: '#767676', lineHeight: 1.55 }}>
+          Sul sito compare in un riquadro subito sotto il titolo. Prezzo, cosa comprende, come si paga e fino a quando
+          si annulla li scriviamo noi, da quello che imposti più sotto: qui aggiungi il resto, una riga per punto
+          (es. «Il live show è offerto da noi», «Spettacolo per adulti»).
+        </p>
+        {righe.map((r, i) => (
+          <div key={i} style={{ display: 'flex', gap: 6, alignItems: 'center', marginBottom: 6 }}>
+            <input value={r} onChange={e => cambia(i, e.target.value)} maxLength={LUNGHEZZA_RIGA}
+              aria-label={`Riga ${i + 1} di «Come funziona»`} placeholder="Una riga breve" style={{ ...inp, flex: 1 }} />
+            <button type="button" onClick={() => set('come_funziona', righe.filter((_, k) => k !== i))}
+              title="Togli questa riga" aria-label="Togli questa riga"
+              style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#8a8a8a', padding: 6, flexShrink: 0 }}>
+              <X size={16} strokeWidth={1.5} />
+            </button>
+          </div>
+        ))}
+        {righe.length < RIGHE_MASSIME ? (
+          <button type="button" onClick={() => set('come_funziona', [...righe, ''])}
+            style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 600, color: '#1a1a2e', background: '#f0f4ff', border: 'none', borderRadius: 8, padding: '8px 14px', cursor: 'pointer' }}>
+            <Plus size={14} strokeWidth={2.5} /> Aggiungi una riga
+          </button>
+        ) : (
+          <p style={{ margin: 0, fontSize: 12, color: '#767676' }}>Al massimo {RIGHE_MASSIME} righe: brevi si leggono meglio.</p>
+        )}
+      </div>
+    )
   }
 
   // Se sul sito e nell'app del QR si legge quanti posti restano (migration 149).
@@ -407,14 +449,20 @@ export default function EventoEditPage() {
   return (
     <>
     <div style={{ maxWidth: 700 }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 }}>
-        <div>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, marginBottom: 24 }}>
+        <div style={{ flex: '1 1 240px' }}>
           <h2 style={{ margin: 0, fontSize: 22 }}>{isNew ? 'Nuovo evento' : 'Modifica evento'}</h2>
           <p style={{ margin: '4px 0 0', fontSize: 13, color: '#888' }}>
             {isNew ? 'Compila i dati e salva per ottenere l\'ID e caricare la copertina.' : 'Le modifiche vengono salvate al click su Salva.'}
           </p>
         </div>
-        <div style={{ display: 'flex', gap: 8 }}>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          {!isNew && (
+            <button type="button" onClick={() => setDuplica(true)} data-duplica-evento
+              style={{ display: 'flex', alignItems: 'center', gap: 6, background: '#f0f4ff', color: '#1a1a2e', border: 'none', borderRadius: 8, padding: '8px 14px', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
+              <Copy size={14} strokeWidth={1.5} /> Duplica
+            </button>
+          )}
           {!isNew && (
             <button type="button" onClick={() => setShowPostModal(true)}
               style={{ display: 'flex', alignItems: 'center', gap: 6, background: '#f5f0ff', color: '#6b21a8', border: 'none', borderRadius: 8, padding: '8px 14px', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
@@ -635,6 +683,8 @@ export default function EventoEditPage() {
             <label style={lbl}>Titolo *</label>
             <input value={form.title} onChange={e => set('title', e.target.value)} required style={inp} placeholder="es. Cena di San Valentino" />
           </div>
+
+          {renderComeFunziona()}
 
           <div style={fieldWrap}>
             <label style={lbl}>Descrizione</label>
@@ -870,6 +920,11 @@ export default function EventoEditPage() {
           )}
         </div>
       </form>
+
+      {duplica && (
+        <DuplicaEvento evento={{ id, title: form.title, date_start: daCampoDataOra(form.date_start, fuso)?.toISOString() }}
+          fuso={fuso} onClose={() => setDuplica(false)} />
+      )}
 
       <PostSocialModal
         isOpen={showPostModal}

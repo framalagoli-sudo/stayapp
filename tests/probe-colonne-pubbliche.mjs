@@ -62,6 +62,11 @@ const AMMESSE = {
                   // 13/11: cosa comprende il prezzo, una riga scritta dal locale per
                   // chi prenota (migration 146). Contenuto della scheda pubblica.
                   'comprende',
+                  // 21/12: le righe «Come funziona» scritte dal locale (migration 150) e
+                  // `quota`, quanto si paga prenotando un evento a prezzo unico (0 senza
+                  // un conto che incassa). La quota la dice già il riepilogo prima della
+                  // cassa e la pagina la scrive in chiaro: non è un dato riservato.
+                  'come_funziona','quota',
                   // Il minimo per il piede di pagina: nome, logo, tema, footer_cfg,
                   // social e i dati legali del titolare — che sono pubblici per obbligo
                   // di legge. Verificato campo per campo il 25/08; il minisito NON esce

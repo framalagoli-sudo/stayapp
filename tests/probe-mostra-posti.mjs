@@ -50,7 +50,8 @@ try {
   const errori = []; pc.on('pageerror', e => errori.push(e.message))
   await pc.goto(`${BASE}/admin/eventi/${ev.id}`, { waitUntil: 'networkidle', timeout: 90000 })
   const blocco = pc.locator('[data-mostra-posti]')
-  ok(await blocco.count() === 1, 'il controllo «Mostra quanti posti restano» c’è')
+  // L'editor mostra «Caricamento…» finché l'evento non è arrivato: si aspetta il controllo.
+  ok(await blocco.waitFor({ timeout: 30000 }).then(() => true).catch(() => false), 'il controllo «Mostra quanti posti restano» c’è')
   ok(await blocco.getByRole('button', { name: 'Sempre' }).getAttribute('aria-pressed') === 'true', 'parte da «Sempre»')
   await blocco.getByRole('button', { name: 'Quando stanno finendo' }).click()
   const soglia = blocco.getByLabel('Percentuale di posti occupati')

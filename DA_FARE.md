@@ -127,9 +127,6 @@
 - [ ] **Proposti, non approvati**: verde WhatsApp scuro e grigi leggibili anche sui **siti** (nelle app
   sono già fatti) · titoli sottili nelle tessere del mosaico e nella fascia che scorre (cambia tutti
   i siti che li usano) · blocchi della ricognizione del 12/10 (barra fissa su telefono, varianti).
-- [ ] **Pagina pubblica dell'evento nei colori del sito** — oggi è turchese fisso (`#00b5b5`: icone,
-  pulsante, spunte, scelta delle opzioni) per tutti i clienti; su Garage 22 e TVB stona. Cambia
-  l'aspetto della pagina evento di tutti: Ettore lo propone con le schermate. (trovato il 23/11)
 
 ---
 
@@ -176,6 +173,11 @@
 - [ ] **Contratto art. 28 GDPR** verso i clienti (verificare nei Termini del 31/08, poi un legale).
 
 ### C3. Clienti
+- [ ] **Garage 22 — «Come funziona», «Duplica» e i colori del sito** (21/12, `CLAUDE.md` nota 97): dire dei
+  due pulsanti, e di togliere dalle descrizioni il «Come funziona?» scritto a mano e dalle «Condizioni
+  sotto il pulsante» la frase sull'annullamento (il riquadro la scrive dalle impostazioni; un testo
+  libero può ancora contraddirla — era il 48/24 delle serate passate). La pagina evento ora è nera
+  come il loro sito, non più turchese.
 - [ ] **Metodo TVB — landing «Richiedi una call»** (rifatta l'11/12 coi feedback dei soci, stile
   keysetter.it coi colori del sito; `tests/costruisci-landing-tvb.mjs`): pubblicata su
   www.metodotvb.it/p/richiedi-call + /p/grazie, senza intestazione né piede. Logo in cima, titolo-domanda,

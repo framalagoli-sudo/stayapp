@@ -55,11 +55,18 @@ export function postiPubblici(evento, { incassa = false } = {}) {
   const visibilita = { mostra_posti, mostra_posti_soglia }
   // Le opzioni hanno posti e posti per il telefono loro: escono solo come
   // «quanti se ne possono ancora prenotare», con la stessa regola.
+  const opzioni = opzioniPubbliche({ packages, opzioni_prenotate, acconto_percentuale, ...visibilita }, { incassa })
   return {
     ...resto,
-    packages: opzioniPubbliche({ packages, opzioni_prenotate, acconto_percentuale, ...visibilita }, { incassa }),
+    packages: opzioni,
     posti_online: p.illimitato ? null : p.liberiOnline,
     posti_visibili: postiVisibili(p, visibilita),
+    // Quanto si paga prenotando, per un evento a prezzo unico: la stessa regola
+    // delle opzioni (0 senza un conto che incassa, o se non c'è niente da
+    // pagare). Il riquadro «Come funziona» ne fa la frase. Con le opzioni la
+    // quota sta in ognuna, e questa resta 0.
+    quota: !opzioni.length && incassa && Number(resto.price) > 0
+      ? Math.min(100, Math.max(0, parseInt(acconto_percentuale) || 0)) : 0,
   }
 }
 

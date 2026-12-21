@@ -8,6 +8,7 @@ import { eventoConcluso } from '../../../lib/evento-concluso'
 import { oraLocale } from '../../../lib/fuso'
 import { Calendar, MapPin, Users, Plus, ChevronRight, Eye, EyeOff } from 'lucide-react'
 import { prezzoDaMostrare } from '@/lib/prezzo-evento'
+import DuplicaEvento from './DuplicaEvento'
 
 // Nell'ora dell'azienda: un titolare che guarda da un altro fuso deve vedere
 // l'ora a cui la serata comincia lì.
@@ -29,6 +30,8 @@ export default function EventiListPage() {
   const router = useRouter()
   const [eventi, setEventi] = useState([])
   const [loading, setLoading] = useState(true)
+  // L'evento da cui si sta facendo una copia (null = finestra chiusa).
+  const [daDuplicare, setDaDuplicare] = useState(null)
 
   // Azienda in contesto: per super_admin è quella selezionata nella sidebar
   // (senza filtro, la GET restituirebbe gli eventi di TUTTE le aziende).
@@ -75,21 +78,25 @@ export default function EventiListPage() {
       {upcoming.length > 0 && (
         <>
           <div style={{ fontSize: 11, fontWeight: 700, color: '#888', letterSpacing: 1, textTransform: 'uppercase', marginBottom: 10 }}>In programma</div>
-          <EventGrid eventi={upcoming} fuso={azienda?.fuso_orario} />
+          <EventGrid eventi={upcoming} fuso={azienda?.fuso_orario} onDuplica={setDaDuplicare} />
         </>
       )}
 
       {past.length > 0 && (
         <>
           <div style={{ fontSize: 11, fontWeight: 700, color: '#888', letterSpacing: 1, textTransform: 'uppercase', margin: '24px 0 10px' }}>Passati</div>
-          <EventGrid eventi={past} muted fuso={azienda?.fuso_orario} />
+          <EventGrid eventi={past} muted fuso={azienda?.fuso_orario} onDuplica={setDaDuplicare} />
         </>
+      )}
+
+      {daDuplicare && (
+        <DuplicaEvento evento={daDuplicare} fuso={azienda?.fuso_orario} onClose={() => setDaDuplicare(null)} />
       )}
     </div>
   )
 }
 
-function EventGrid({ eventi, muted, fuso }) {
+function EventGrid({ eventi, muted, fuso, onDuplica }) {
   const router = useRouter()
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -146,6 +153,14 @@ function EventGrid({ eventi, muted, fuso }) {
                 style={{ fontSize: 11, fontWeight: 600, color: '#1a1a2e', background: '#f0f4ff', border: 'none', borderRadius: 6, padding: '4px 10px', cursor: 'pointer' }}
               >
                 Prenotazioni →
+              </button>
+              {/* Una serata nuova che parte da questa: le serate fisse sono quasi
+                  tutte uguali, e cambiano titolo e data. Vale anche dai passati. */}
+              <button
+                onClick={e => { e.stopPropagation(); onDuplica(ev) }}
+                style={{ fontSize: 11, fontWeight: 600, color: '#1a1a2e', background: '#fff', border: '1px solid #dde2f0', borderRadius: 6, padding: '3px 10px', cursor: 'pointer' }}
+              >
+                Duplica
               </button>
             </div>
           </div>

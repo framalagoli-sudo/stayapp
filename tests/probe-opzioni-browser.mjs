@@ -90,7 +90,7 @@ try {
     const totale = await p.locator('[data-totale-scelte]').innerText()
     ok(/3 posti/.test(totale) && /60/.test(totale), `${nome}: «${totale}»`)
     ok(!(await p.locator('#posti-evento').count()), `${nome}: niente campo «Posti» unico`)
-    ok(!(await p.locator('[data-comprende]').count()), `${nome}: nessun «comprende» generale sopra le opzioni`)
+    ok(!(await p.locator('[data-tessera="comprende"]').count()), `${nome}: nessun «comprende» generale sopra le opzioni`)
     const quote = await p.locator('[data-quota]').allInnerTexts()
     // In locale (e per un locale senza conto) la cassa non si apre: si paga sul posto.
     ok(quote.length === 2 && quote.every(q => /sul posto|alla prenotazione/.test(q)), `${nome}: sotto ogni opzione come si paga (${quote.join(' / ')})`)

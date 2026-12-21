@@ -87,6 +87,13 @@ export function haOpzioni(evento) {
   return Array.isArray(evento?.packages) && evento.packages.length > 0
 }
 
+// Se per dire la quota vera di un evento serve sapere se il locale incassa
+// online: con le opzioni (ognuna ha la sua), o con un acconto sull'evento. Senza
+// nessuna delle due si paga sul posto comunque, e la domanda a Stripe si risparmia.
+export function chiedeQuota(evento) {
+  return haOpzioni(evento) || (parseInt(evento?.acconto_percentuale) || 0) > 0
+}
+
 // I numeri dell'evento che con le opzioni si CALCOLANO: posti (somma, o senza
 // limite se anche una sola opzione non ne ha), posti per il telefono (somma),
 // prezzo (il più basso: è il «da 15 €» delle schede). Si scrivono sull'evento

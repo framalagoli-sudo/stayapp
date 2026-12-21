@@ -12,6 +12,8 @@ import { testiEvento } from './evento-testi'
 import SceltaOpzioni from './SceltaOpzioni'
 import RiepilogoPrenotazione from './RiepilogoPrenotazione'
 import SpuntaPromozioni from './SpuntaPromozioni'
+import ComeFunziona from './ComeFunziona'
+import { coloreValido, tintaLeggibile, testoSu } from '@/lib/colore-leggibile'
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import { Calendar, MapPin, Users, ArrowLeft, Check } from 'lucide-react'
 import { guestFetch } from '@/lib/api'
@@ -244,6 +246,14 @@ export default function EventoPage({ iniziale = null, dominioCliente = null, lin
   const concluso = eventoConcluso(evento)
 
   const sito       = evento.sito || null
+  // I colori del sito del cliente (21/12/2026, Francesco: «ogni azienda ha tutto
+  // coordinato»). Prima la pagina era turchese per tutti. `primario` riempie
+  // pulsanti e caselle; `accento` è lo stesso colore reso leggibile per icone,
+  // link e prezzo sul bianco; `suPrimario` è il testo sopra un pulsante.
+  // Un evento senza sito tiene il turchese di OltreNova.
+  const primario   = coloreValido(sito?.theme?.primaryColor, '#00b5b5')
+  const accento    = tintaLeggibile(primario, '#ffffff', 4.5)
+  const suPrimario = testoSu(primario)
   // Su un dominio del cliente i link del menu devono restare sul suo dominio,
   // non rimandare a oltrenova.com: SiteNav lo sa fare, basta dirglielo.
   const dominioCustom = dominioCliente
@@ -264,8 +274,8 @@ export default function EventoPage({ iniziale = null, dominioCliente = null, lin
     return (
       inLista ? (
               <div style={{ textAlign: 'center', padding: '22px 0 4px' }}>
-                <div style={{ width: 52, height: 52, borderRadius: '50%', background: '#e8f8f8', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 14px' }}>
-                  <Check size={26} strokeWidth={2} color="#00b5b5" />
+                <div style={{ width: 52, height: 52, borderRadius: '50%', background: `color-mix(in srgb, ${primario} 12%, #ffffff)`, display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 14px' }}>
+                  <Check size={26} strokeWidth={2} color={accento} />
                 </div>
                 <div style={{ fontWeight: 700, fontSize: 18, color: '#1a1a2e', marginBottom: 8 }}>{T.inLista}</div>
                 {/* ⚠️ Va detto che NON è una prenotazione: chi lo legge di fretta
@@ -296,14 +306,14 @@ export default function EventoPage({ iniziale = null, dominioCliente = null, lin
                   <CampoPosti value={seats} onChange={setSeats} placeholder={T.quante} aria-label={T.quante} style={inp} />
                 </div>
                 <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, fontSize: 13, color: '#666', cursor: 'pointer', lineHeight: 1.6, marginBottom: 14 }}>
-                  <input type="checkbox" checked={privacyOk} onChange={e => setPrivacyOk(e.target.checked)} style={{ marginTop: 3, flexShrink: 0, accentColor: '#00b5b5' }} />
+                  <input type="checkbox" checked={privacyOk} onChange={e => setPrivacyOk(e.target.checked)} style={{ marginTop: 3, flexShrink: 0, accentColor: primario }} />
                   <span>
                     {T.hoLetto} {privacyUrl
-                      ? <a href={privacyUrl} target="_blank" rel="noopener noreferrer" style={{ color: '#00b5b5', fontWeight: 600 }}>{T.informativa}</a>
+                      ? <a href={privacyUrl} target="_blank" rel="noopener noreferrer" style={{ color: accento, fontWeight: 600 }}>{T.informativa}</a>
                       : <strong>{T.informativa}</strong>}. {T.usoAttesa}
                   </span>
                 </label>
-                <SpuntaPromozioni tipo="evento" lingua={lang} checked={promozioni} onChange={setPromozioni} accento="#00b5b5" style={{ color: '#666', marginBottom: 14 }} />
+                <SpuntaPromozioni tipo="evento" lingua={lang} checked={promozioni} onChange={setPromozioni} accento={primario} style={{ color: '#666', marginBottom: 14 }} />
                 {bookErr && <p style={{ margin: '0 0 12px', fontSize: 14, color: '#c0392b' }}>{bookErr}</p>}
                 <button onClick={handleAttesa} disabled={booking}
                   style={{ width: '100%', padding: '14px 20px', background: '#1a1a2e', border: 'none', borderRadius: 10, cursor: booking ? 'wait' : 'pointer', fontSize: 15.5, fontWeight: 700, color: '#fff', opacity: booking ? .7 : 1 }}>
@@ -332,7 +342,7 @@ export default function EventoPage({ iniziale = null, dominioCliente = null, lin
           mini={{ header_cfg: sito.header_cfg, logo_size: sito.logo_size }}
           pagine={sito.pagine || []}
           prefix={PREFISSO[sito.tipo] || 's'}
-          primary={sito.theme?.primaryColor || '#00b5b5'}
+          primary={primario}
           secondary={sito.theme?.secondaryColor}
           heading={sito.theme?.fontHeading}
           lang={lang}
@@ -388,11 +398,11 @@ export default function EventoPage({ iniziale = null, dominioCliente = null, lin
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, marginBottom: 24 }}>
           <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, color: '#555' }}>
-            <Calendar size={15} strokeWidth={1.5} color="#00b5b5" /> {fmtDate(evento.date_start)}
+            <Calendar size={15} strokeWidth={1.5} color={accento} /> {fmtDate(evento.date_start)}
           </span>
           {evento.location && (
             <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, color: '#555' }}>
-              <MapPin size={15} strokeWidth={1.5} color="#00b5b5" /> {evento.location}
+              <MapPin size={15} strokeWidth={1.5} color={accento} /> {evento.location}
             </span>
           )}
           {/* ⚠️ «0 posti disponibili» è un modo goffo di dire «esaurito», e
@@ -401,11 +411,18 @@ export default function EventoPage({ iniziale = null, dominioCliente = null, lin
               deciso dal server: lib/mostra-posti.js); «esaurito» sempre. */}
           {rimasti !== null && !concluso && (rimasti <= 0 || evento.posti_visibili !== false) && (
             <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, color: '#555' }}>
-              <Users size={15} strokeWidth={1.5} color="#00b5b5" />
+              <Users size={15} strokeWidth={1.5} color={accento} />
               {rimasti > 0 ? T.postiDisponibili(rimasti) : T.esaurito}
             </span>
           )}
         </div>
+
+        {/* Come funziona: prezzo, cosa comprende, come si paga e fino a quando
+            si annulla, scritti dai dati — più le righe del locale. Prima stava
+            in fondo alla descrizione, scritto a mano, e si perdeva. */}
+        {!concluso && (
+          <ComeFunziona evento={evento} lang={lang} primary={primario} fraseTermine={fraseTermine} />
+        )}
 
         {/* ⛔ Era «tutto appiccicato»: il testo finiva in un `<p>` e in HTML gli
             a-capo non esistono, quindi tre paragrafi diventavano un muro unico.
@@ -466,24 +483,16 @@ export default function EventoPage({ iniziale = null, dominioCliente = null, lin
               esaurita offre la lista d'attesa per sé, e le altre restano prenotabili. */}
           {conOpzioni && !attesaPer && !done && !riepilogo && (
             <SceltaOpzioni opzioni={evento.packages} quante={quante} lang={lang} listaAttesa={!!evento.lista_attesa}
+              colori={{ primario: accento, sfondoScelto: `color-mix(in srgb, ${primario} 7%, #ffffff)` }}
               onCambia={(id, n) => { setQuante(q => ({ ...q, [id]: Math.max(0, n) })); setRiepilogo(null) }}
               onLista={id => { setAttesaPer(id); setInLista(false); setBookErr('') }} />
           )}
 
           {!conOpzioni && (
-          <div style={{ fontSize: 28, fontWeight: 800, color: '#00b5b5', marginBottom: evento.comprende ? 12 : 24 }}>
+          <div style={{ fontSize: 28, fontWeight: 800, color: accento, marginBottom: 24 }}>
             {prezzoPersona(evento, selectedPkg ? selectedPkg.price : null, { gratuito: T.gratuito, perPersona: T.perPersona, da: T.da }) || ''}
           </div>
           )}
-          {/* Cosa si sta comprando, scritto dal locale: «€30 / persona» da solo
-              non dice se è l'ingresso, la cena o tutte e due. */}
-          {evento.comprende && !conOpzioni && (
-            <div data-comprende style={{ background: '#effafa', borderLeft: '3px solid #00b5b5', borderRadius: 10, padding: '12px 14px', margin: '0 0 24px' }}>
-              <div style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#00797a', marginBottom: 4 }}>{T.comprende}</div>
-              <p style={{ fontSize: 15, fontWeight: 500, color: '#1a1a2e', lineHeight: 1.5, margin: 0, overflowWrap: 'anywhere' }}>{evento.comprende}</p>
-            </div>
-          )}
-
           {attesaPer ? (
             <>
               {renderAttesa()}
@@ -494,14 +503,15 @@ export default function EventoPage({ iniziale = null, dominioCliente = null, lin
             </>
           ) : done ? (
             <div style={{ textAlign: 'center', padding: '32px 0' }}>
-              <Check size={52} strokeWidth={1.5} color="#00b5b5" style={{ display: 'block', margin: '0 auto 14px' }} />
+              <Check size={52} strokeWidth={1.5} color={accento} style={{ display: 'block', margin: '0 auto 14px' }} />
               <div style={{ fontWeight: 700, fontSize: 20, color: '#1a1a2e', marginBottom: 6 }}>{T.inviata}</div>
               <div style={{ fontSize: 14, color: '#888' }}>{emailSent ? T.mailSpedita : T.registrata}</div>
             </div>
           ) : riepilogo ? (
             <RiepilogoPrenotazione riepilogo={riepilogo} titoloEvento={evento.title} quando={fmtDate(evento.date_start)} lang={lang}
               comprende={cosaComprende(evento, conOpzioni ? null : selectedPkg)}
-              inCorso={booking} errore={bookErr} onConferma={handleBook} onModifica={() => { setRiepilogo(null); setBookErr('') }} />
+              inCorso={booking} errore={bookErr} onConferma={handleBook} onModifica={() => { setRiepilogo(null); setBookErr('') }}
+              colori={{ primario, suPrimario }} />
           ) : (
             <>
               <div style={{ fontWeight: 600, fontSize: 14, color: '#333', marginBottom: 14 }}>{T.tuoiDati}</div>
@@ -520,20 +530,20 @@ export default function EventoPage({ iniziale = null, dominioCliente = null, lin
                 style={{ ...inp, resize: 'vertical', fontFamily: 'inherit', marginBottom: 24 }} />
               <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, marginBottom: 18, cursor: 'pointer', fontSize: 13, color: '#555', lineHeight: 1.5 }}>
                 <input type="checkbox" checked={privacyOk} onChange={e => setPrivacyOk(e.target.checked)} required
-                  style={{ marginTop: 2, accentColor: '#00b5b5', flexShrink: 0 }} />
+                  style={{ marginTop: 2, accentColor: primario, flexShrink: 0 }} />
                 <span>
                   {T.hoLetto}{' '}
                   {privacyUrl
-                    ? <a href={privacyUrl} target="_blank" rel="noopener noreferrer" style={{ color: '#00b5b5', fontWeight: 600 }}>{T.informativa}</a>
+                    ? <a href={privacyUrl} target="_blank" rel="noopener noreferrer" style={{ color: accento, fontWeight: 600 }}>{T.informativa}</a>
                     : <strong>{T.informativa}</strong>}.
                   {' '}{T.usoPrenotazione}
                 </span>
               </label>
-              <SpuntaPromozioni tipo="evento" lingua={lang} checked={promozioni} onChange={setPromozioni} accento="#00b5b5" style={{ color: '#555', marginBottom: 18 }} />
+              <SpuntaPromozioni tipo="evento" lingua={lang} checked={promozioni} onChange={setPromozioni} accento={primario} style={{ color: '#555', marginBottom: 18 }} />
 
               {bookErr && <p style={{ color: '#e53e3e', fontSize: 13, marginBottom: 14 }}>{bookErr}</p>}
               <button onClick={handleBook} disabled={booking || !privacyOk}
-                style={{ width: '100%', padding: 16, background: privacyOk ? '#00b5b5' : '#ccc', color: '#fff', border: 'none', borderRadius: 12, fontSize: 16, fontWeight: 700, cursor: privacyOk ? 'pointer' : 'not-allowed', transition: 'background .2s' }}>
+                style={{ width: '100%', padding: 16, background: primario, opacity: privacyOk ? 1 : 0.45, color: suPrimario, border: 'none', borderRadius: 12, fontSize: 16, fontWeight: 700, cursor: privacyOk ? 'pointer' : 'not-allowed', transition: 'background .2s' }}>
                 {booking ? T.invio : (evento.cta_label || T.prenotaOra)}
               </button>
 

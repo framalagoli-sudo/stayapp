@@ -6,6 +6,7 @@ import { annullamentoPulito } from '@/lib/annullamento-regole'
 import { modoPosti, sogliaPosti } from '@/lib/mostra-posti'
 import { muoviListaAttesa } from '@/lib/lista-attesa-automatica'
 import { preparaOpzioni } from '@/lib/opzioni-salvataggio'
+import { righeComeFunziona } from '@/lib/come-funziona'
 import { recomputeEventSeats } from '@/lib/event-seats'
 
 // I tre modi in cui un evento può dire quanto costa (migration 123):
@@ -18,7 +19,7 @@ function isUUID(v) { return UUID_RE.test(v) }
 const ALLOWED = ['title', 'description', 'cover_url', 'date_start', 'date_end',
   'location', 'price', 'seats_total', 'posti_riservati', 'active', 'published', 'packages', 'entity_tipo', 'entity_id',
   'notify_owner_on_booking', 'send_guest_confirmation', 'formato_cover', 'cover_focal',
-  'cta_label', 'cta_condizioni', 'comprende', 'acconto_percentuale', 'mostra_prezzo', 'mostra_prezzo_pagina', 'prezzo_testo', 'prezzo_modo', 'telefono_obbligatorio',
+  'cta_label', 'cta_condizioni', 'comprende', 'come_funziona', 'acconto_percentuale', 'mostra_prezzo', 'mostra_prezzo_pagina', 'prezzo_testo', 'prezzo_modo', 'telefono_obbligatorio',
   'prenotazioni_chiuse', 'prenotazioni_chiuse_testo', 'slug',
   'annullabile', 'annullabile_ore', 'lista_automatica', 'mostra_posti', 'mostra_posti_soglia']
 
@@ -56,6 +57,8 @@ export async function PATCH(request, props) {
     if (typeof payload.prezzo_testo === 'string') payload.prezzo_testo = payload.prezzo_testo.trim().slice(0, 40) || null
     // Cosa si compra: una riga, scritta dal locale (migration 146).
     if (typeof payload.comprende === 'string') payload.comprende = payload.comprende.replace(/\s+/g, ' ').trim().slice(0, 160) || null
+    // Le righe di «Come funziona» (migration 150): solo testo, al massimo cinque.
+    if ('come_funziona' in payload) payload.come_funziona = righeComeFunziona(payload.come_funziona)
     // Cosa si legge dove sta il prezzo: solo questi tre, o niente. Un valore
 
     // inventato dal client finirebbe in pagina — e il CHECK della 123 lo
