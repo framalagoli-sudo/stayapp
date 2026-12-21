@@ -21,7 +21,7 @@ import { chiedeQuota } from './opzioni-evento'
 // un `select('*')` una colonna aggiunta domani verrebbe pubblicata da sola.
 export const CAMPI_EVENTO = [
   'id', 'slug', 'title', 'description', 'cover_url', 'formato_cover', 'cover_focal',
-  'cta_label', 'cta_condizioni', 'comprende', 'come_funziona', 'mostra_prezzo', 'mostra_prezzo_pagina', 'prezzo_testo', 'prezzo_modo', 'telefono_obbligatorio',
+  'cta_label', 'cta_condizioni', 'comprende', 'come_funziona', 'come_funziona_posizione', 'come_funziona_ordine', 'mostra_prezzo', 'mostra_prezzo_pagina', 'prezzo_testo', 'prezzo_modo', 'telefono_obbligatorio',
   'date_start', 'date_end', 'location', 'price', 'seats_total', 'seats_booked', 'posti_riservati', 'packages', 'opzioni_prenotate', 'acconto_percentuale',
   // Se il numero dei posti si scrive: lo legge postiPubblici, al pubblico esce solo il sì/no.
   'mostra_posti', 'mostra_posti_soglia',

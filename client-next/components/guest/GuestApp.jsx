@@ -24,6 +24,7 @@ import SceltaOpzioni from './SceltaOpzioni'
 import RiepilogoPrenotazione from './RiepilogoPrenotazione'
 import SpuntaPromozioni from './SpuntaPromozioni'
 import ComeFunziona from './ComeFunziona'
+import { posizioneComeFunziona } from '@/lib/come-funziona'
 import { termineAnnullamento, fraseAnnullamento, entroIlTermine } from '@/lib/annullamento-regole'
 import ServicesTab from './ServicesTab'
 import MenuTab from '@/components/MenuTab'
@@ -818,11 +819,19 @@ function EventoDetailView({ evento, onBack, privacyUrl = null, primary, textColo
           {evento.posti_online != null && evento.posti_visibili !== false && <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 13, color: subText }}><Users size={13} strokeWidth={1.5} color={`var(--icon-color, ${primary})`} /> {evento.posti_online} posti</span>}
         </div>
 
-        {/* Come funziona: lo stesso riquadro della pagina dell'evento, nei colori dell'app. */}
-        <ComeFunziona evento={evento} lang={lang} primary={primary} fraseTermine={fraseTermine} raggio={radius || 14}
-          colori={{ testo: textColor, tenue: subText, superficie: cardBg, bordo: border }} />
+        {/* Come funziona: lo stesso riquadro della pagina dell'evento, nei colori
+            dell'app, sotto il titolo o dopo la descrizione come ha scelto il locale. */}
+        {posizioneComeFunziona(evento.come_funziona_posizione) === 'inizio' && (
+          <ComeFunziona evento={evento} lang={lang} primary={primary} fraseTermine={fraseTermine} raggio={radius || 14}
+            colori={{ testo: textColor, tenue: subText, superficie: cardBg, bordo: border }} />
+        )}
 
         {evento.description && <p style={{ margin: '0 0 20px', fontSize: 14, color: subText, lineHeight: 1.6, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }} {...ricco(evento.description)} />}
+
+        {posizioneComeFunziona(evento.come_funziona_posizione) === 'fine' && (
+          <ComeFunziona evento={evento} lang={lang} primary={primary} fraseTermine={fraseTermine} raggio={radius || 14}
+            colori={{ testo: textColor, tenue: subText, superficie: cardBg, bordo: border }} />
+        )}
 
         {/* Prenotazione */}
         <div style={{ background: cardBg, borderRadius: radius || 14, padding: 16, border: `1px solid ${border}` }}>

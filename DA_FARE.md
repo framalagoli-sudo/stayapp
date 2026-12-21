@@ -173,6 +173,8 @@
 - [ ] **Contratto art. 28 GDPR** verso i clienti (verificare nei Termini del 31/08, poi un legale).
 
 ### C3. Clienti
+- [ ] **Garage 22 — dire di «Dove compare», «Ordine delle voci» e «Prenota subito»** (21/12 sera, `CLAUDE.md`
+  nota 97): la posizione «Dopo la descrizione» la scelgono loro dall'editor, evento per evento.
 - [ ] **Garage 22 — «Come funziona», «Duplica» e i colori del sito** (21/12, `CLAUDE.md` nota 97): dire dei
   due pulsanti, e di togliere dalle descrizioni il «Come funziona?» scritto a mano e dalle «Condizioni
   sotto il pulsante» la frase sull'annullamento (il riquadro la scrive dalle impostazioni; un testo

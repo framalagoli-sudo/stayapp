@@ -8,8 +8,8 @@ import { FocalPointPicker } from '@/components/admin/FocalPointPicker'
 import { SelettoreFormato } from '@/components/admin/SelettoreFormato'
 import { perCampoDataOra, daCampoDataOra } from '@/lib/fuso'
 import { modoPosti, sogliaPosti, SOGLIA_PREDEFINITA } from '@/lib/mostra-posti'
-import { RIGHE_MASSIME, LUNGHEZZA_RIGA } from '@/lib/come-funziona'
-import { Trash2, Plus, X, Upload, Share2, Copy } from 'lucide-react'
+import { RIGHE_MASSIME, LUNGHEZZA_RIGA, NOMI_VOCI, posizioneComeFunziona, ordineComeFunziona } from '@/lib/come-funziona'
+import { Trash2, Plus, X, Upload, Share2, Copy, ChevronUp, ChevronDown } from 'lucide-react'
 import PostSocialModal from '../../../components/admin/PostSocialModal'
 import DuplicaEvento from './DuplicaEvento'
 
@@ -48,7 +48,7 @@ export default function EventoEditPage() {
     // parte sempre esplicito, quindi un evento creato dal pannello nascerebbe
     // spento comunque. Le due righe si muovono insieme.
     notify_owner_on_booking: true, send_guest_confirmation: true,
-    cta_label: '', cta_condizioni: '', comprende: '', come_funziona: [],
+    cta_label: '', cta_condizioni: '', comprende: '', come_funziona: [], come_funziona_posizione: 'inizio', come_funziona_ordine: ordineComeFunziona([]),
     mostra_prezzo: true, mostra_prezzo_pagina: true, prezzo_testo: '', prezzo_modo: '', acconto_percentuale: 0,
     prenotazioni_chiuse: false, prenotazioni_chiuse_testo: '', telefono_obbligatorio: false,
     // Un evento nuovo nasce con l'annullamento fino a 24 ore prima e con la
@@ -97,6 +97,8 @@ export default function EventoEditPage() {
           cta_condizioni:  ev.cta_condizioni || '',
           comprende:       ev.comprende || '',
           come_funziona:   Array.isArray(ev.come_funziona) ? ev.come_funziona : [],
+          come_funziona_posizione: posizioneComeFunziona(ev.come_funziona_posizione),
+          come_funziona_ordine:    ordineComeFunziona(ev.come_funziona_ordine),
           acconto_percentuale:  ev.acconto_percentuale ?? 0,
           mostra_prezzo:        ev.mostra_prezzo ?? true,
           mostra_prezzo_pagina: ev.mostra_prezzo_pagina ?? true,
@@ -179,7 +181,7 @@ export default function EventoEditPage() {
       <div style={fieldWrap} data-campo-come-funziona>
         <label style={lbl}>Come funziona</label>
         <p style={{ margin: '0 0 10px', fontSize: 12, color: '#767676', lineHeight: 1.55 }}>
-          Sul sito compare in un riquadro subito sotto il titolo. Prezzo, cosa comprende, come si paga e fino a quando
+          Sul sito compare in un riquadro, sotto il titolo o dopo la descrizione (lo scegli qui sotto). Prezzo, cosa comprende, come si paga e fino a quando
           si annulla li scriviamo noi, da quello che imposti più sotto: qui aggiungi il resto, una riga per punto
           (es. «Il live show è offerto da noi», «Spettacolo per adulti»).
         </p>
@@ -202,6 +204,52 @@ export default function EventoEditPage() {
         ) : (
           <p style={{ margin: 0, fontSize: 12, color: '#767676' }}>Al massimo {RIGHE_MASSIME} righe: brevi si leggono meglio.</p>
         )}
+
+        {/* Dove sta e in che ordine (migration 151): Garage 22 lo voleva in fondo
+            e con le voci in un altro ordine. Predefinito = com'era. */}
+        <div style={{ marginTop: 18 }}>
+          <div style={{ fontSize: 13, fontWeight: 600, color: '#444', marginBottom: 6 }}>Dove compare</div>
+          <div role="group" aria-label="Dove compare il riquadro «Come funziona»" style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+            {[['inizio', 'Sotto il titolo'], ['fine', 'Dopo la descrizione']].map(([v, nome]) => {
+              const attivo = form.come_funziona_posizione === v
+              return (
+                <button key={v} type="button" aria-pressed={attivo} onClick={() => set('come_funziona_posizione', v)}
+                  style={{ padding: '8px 14px', borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: 'pointer', border: `1.5px solid ${attivo ? '#1a1a2e' : '#ddd'}`, background: attivo ? '#1a1a2e' : '#fff', color: attivo ? '#fff' : '#444' }}>
+                  {nome}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+
+        <div style={{ marginTop: 18 }} data-ordine-come-funziona>
+          <div style={{ fontSize: 13, fontWeight: 600, color: '#444', marginBottom: 4 }}>Ordine delle voci</div>
+          <p style={{ margin: '0 0 8px', fontSize: 12, color: '#767676', lineHeight: 1.5 }}>
+            Una voce senza niente da dire (per esempio «Come si paga» su un evento gratuito) non compare.
+          </p>
+          <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 6, maxWidth: 360 }}>
+            {form.come_funziona_ordine.map((v, i, tutte) => {
+              const sposta = d => {
+                const nuovo = [...tutte]; [nuovo[i], nuovo[i + d]] = [nuovo[i + d], nuovo[i]]
+                set('come_funziona_ordine', nuovo)
+              }
+              return (
+                <li key={v} data-voce={v} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 8px 6px 12px', border: '1px solid #e6e6ee', borderRadius: 8, background: '#fff' }}>
+                  <span style={{ fontSize: 12, color: '#999', width: 16 }}>{i + 1}</span>
+                  <span style={{ flex: 1, fontSize: 14, color: '#1a1a2e' }}>{NOMI_VOCI[v]}</span>
+                  <button type="button" onClick={() => sposta(-1)} disabled={i === 0} aria-label={`Sposta su: ${NOMI_VOCI[v]}`} title="Sposta su"
+                    style={{ background: 'none', border: 'none', padding: 4, cursor: i === 0 ? 'default' : 'pointer', opacity: i === 0 ? 0.25 : 1, color: '#444' }}>
+                    <ChevronUp size={16} strokeWidth={1.5} />
+                  </button>
+                  <button type="button" onClick={() => sposta(1)} disabled={i === tutte.length - 1} aria-label={`Sposta giù: ${NOMI_VOCI[v]}`} title="Sposta giù"
+                    style={{ background: 'none', border: 'none', padding: 4, cursor: i === tutte.length - 1 ? 'default' : 'pointer', opacity: i === tutte.length - 1 ? 0.25 : 1, color: '#444' }}>
+                    <ChevronDown size={16} strokeWidth={1.5} />
+                  </button>
+                </li>
+              )
+            })}
+          </ol>
+        </div>
       </div>
     )
   }

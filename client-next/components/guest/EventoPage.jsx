@@ -13,6 +13,7 @@ import SceltaOpzioni from './SceltaOpzioni'
 import RiepilogoPrenotazione from './RiepilogoPrenotazione'
 import SpuntaPromozioni from './SpuntaPromozioni'
 import ComeFunziona from './ComeFunziona'
+import { posizioneComeFunziona } from '@/lib/come-funziona'
 import { coloreValido, tintaLeggibile, testoSu } from '@/lib/colore-leggibile'
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import { Calendar, MapPin, Users, ArrowLeft, Check } from 'lucide-react'
@@ -417,10 +418,22 @@ export default function EventoPage({ iniziale = null, dominioCliente = null, lin
           )}
         </div>
 
+        {/* «Prenota subito» (Garage 22, 21/12): chi arriva da un social sa già
+            cosa vuole, e il modulo sta sotto descrizione e riquadro. Porta giù al
+            modulo; compare solo quando si può prenotare davvero. */}
+        {!concluso && !chiuso && (
+          <a href="#prenota" data-prenota-subito
+            onClick={e => { const el = document.getElementById('prenota'); if (el) { e.preventDefault(); el.scrollIntoView({ behavior: 'smooth', block: 'start' }) } }}
+            style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: '12px 24px', marginBottom: 24, borderRadius: 12, background: primario, color: suPrimario, fontSize: 15.5, fontWeight: 700, textDecoration: 'none', maxWidth: '100%', overflowWrap: 'anywhere', textAlign: 'center' }}>
+            {evento.cta_label?.trim() || T.prenotaSubito}
+          </a>
+        )}
+
         {/* Come funziona: prezzo, cosa comprende, come si paga e fino a quando
             si annulla, scritti dai dati — più le righe del locale. Prima stava
-            in fondo alla descrizione, scritto a mano, e si perdeva. */}
-        {!concluso && (
+            in fondo alla descrizione, scritto a mano, e si perdeva. Il locale
+            sceglie se tenerlo qui o dopo la descrizione (migration 151). */}
+        {!concluso && posizioneComeFunziona(evento.come_funziona_posizione) === 'inizio' && (
           <ComeFunziona evento={evento} lang={lang} primary={primario} fraseTermine={fraseTermine} />
         )}
 
@@ -432,6 +445,10 @@ export default function EventoPage({ iniziale = null, dominioCliente = null, lin
         {evento.description && (
           <p style={{ fontSize: 16, lineHeight: 1.8, color: '#444', marginBottom: 32, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}
             {...ricco(evento.description)} />
+        )}
+
+        {!concluso && posizioneComeFunziona(evento.come_funziona_posizione) === 'fine' && (
+          <ComeFunziona evento={evento} lang={lang} primary={primario} fraseTermine={fraseTermine} />
         )}
 
         {/* ⛔ Quando non si può più prenotare, il modulo NON si mostra.
@@ -476,7 +493,9 @@ export default function EventoPage({ iniziale = null, dominioCliente = null, lin
             {evento.lista_attesa && renderAttesa()}
           </div>
         ) : (
-        <div style={{ background: '#fff', borderRadius: 16, padding: 32, boxShadow: '0 2px 16px rgba(0,0,0,0.07)' }}>
+        // `scrollMarginTop`: l'intestazione del sito è fissa in cima e
+        // coprirebbe il titolo del modulo arrivando da «Prenota subito».
+        <div id="prenota" style={{ background: '#fff', borderRadius: 16, padding: 32, boxShadow: '0 2px 16px rgba(0,0,0,0.07)', scrollMarginTop: 84 }}>
           <h2 style={{ fontSize: 20, fontWeight: 700, color: '#1a1a2e', marginBottom: 24 }}>{T.prenota}</h2>
 
           {/* Le opzioni (migration 148): quante di ognuna, col totale. Un'opzione

@@ -1,5 +1,5 @@
 'use client'
-// «Come funziona»: il riquadro subito sotto il titolo di un evento.
+// «Come funziona»: il riquadro di un evento, sotto il titolo o dopo la descrizione (lo sceglie il locale).
 //
 // Nasce da Garage 22 (21/12/2026): il «Come funziona?» lo scrivevano a mano in
 // fondo alla descrizione, dopo la biografia dell'artista, e lì si perdeva. E ci
@@ -18,7 +18,7 @@
 import { Ticket, CircleCheck, CreditCard, CalendarX, Check } from 'lucide-react'
 import { prezzoPersona, cosaComprende } from '@/lib/prezzo-evento'
 import { fraseQuota } from '@/lib/opzioni-evento'
-import { righeComeFunziona } from '@/lib/come-funziona'
+import { righeComeFunziona, ordineComeFunziona } from '@/lib/come-funziona'
 import { coloreValido, tintaLeggibile } from '@/lib/colore-leggibile'
 
 const TESTI = {
@@ -53,7 +53,7 @@ export default function ComeFunziona({ evento, lang = 'it', primary = '#00b5b5',
     // Con più proposte, ognuna col suo prezzo e la sua frase di pagamento: è
     // quello che si sceglie sotto, detto prima di arrivarci.
     tessere.push({
-      chiave: 'proposte', icona: Ticket, etichetta: t.proposte, largo: true,
+      chiave: 'proposte', voce: 'prezzo', icona: Ticket, etichetta: t.proposte, largo: true,
       corpo: (
         <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 10 }}>
           {opzioni.map(o => (
@@ -71,19 +71,32 @@ export default function ComeFunziona({ evento, lang = 'it', primary = '#00b5b5',
     })
   } else {
     const prezzo = mostraPrezzo ? prezzoPersona(evento, null, { gratuito: t.gratuito, perPersona: t.perPersona, da: t.da }) : null
-    if (prezzo) tessere.push({ chiave: 'prezzo', icona: Ticket, etichetta: t.prezzo, valore: prezzo })
+    if (prezzo) tessere.push({ chiave: 'prezzo', voce: 'prezzo', icona: Ticket, etichetta: t.prezzo, valore: prezzo })
     const comprende = cosaComprende(evento)
-    if (comprende) tessere.push({ chiave: 'comprende', icona: CircleCheck, etichetta: t.comprende, valore: comprende })
+    if (comprende) tessere.push({ chiave: 'comprende', voce: 'comprende', icona: CircleCheck, etichetta: t.comprende, valore: comprende })
     // Come si paga: dalla quota decisa dal server (0 se il locale non incassa
     // online). Su un evento senza niente da pagare non c'è niente da dire.
     if (Number(evento.price) > 0 && evento.prezzo_modo !== 'gratuito') {
-      tessere.push({ chiave: 'paga', icona: CreditCard, etichetta: t.paga, valore: fraseQuota(Number(evento.quota) || 0, lang) })
+      tessere.push({ chiave: 'paga', voce: 'paga', icona: CreditCard, etichetta: t.paga, valore: fraseQuota(Number(evento.quota) || 0, lang) })
     }
   }
-  if (fraseTermine) tessere.push({ chiave: 'annulla', icona: CalendarX, etichetta: t.annulla, valore: fraseTermine })
+  if (fraseTermine) tessere.push({ chiave: 'annulla', voce: 'annulla', icona: CalendarX, etichetta: t.annulla, valore: fraseTermine })
 
   const righe = righeComeFunziona(evento.come_funziona)
   if (!tessere.length && !righe.length) return null
+
+  // L'ordine lo sceglie il locale (migration 151). Le tessere che si seguono
+  // stanno nella stessa griglia; le righe del locale sono un blocco a sé, nel
+  // punto in cui le ha messe.
+  const gruppi = []
+  for (const voce of ordineComeFunziona(evento.come_funziona_ordine)) {
+    if (voce === 'righe') { if (righe.length) gruppi.push({ righe: true }); continue }
+    const tessera = tessere.find(x => x.voce === voce)
+    if (!tessera) continue
+    const ultimo = gruppi[gruppi.length - 1]
+    if (ultimo?.tessere) ultimo.tessere.push(tessera)
+    else gruppi.push({ tessere: [tessera] })
+  }
 
   const tinta = `color-mix(in srgb, ${base} 7%, ${superficie})`
   const cerchio = `color-mix(in srgb, ${base} 16%, ${superficie})`
@@ -96,9 +109,20 @@ export default function ComeFunziona({ evento, lang = 'it', primary = '#00b5b5',
         <h2 style={{ margin: 0, fontSize: 12.5, fontWeight: 800, letterSpacing: '0.12em', textTransform: 'uppercase', color: accento }}>{t.titolo}</h2>
       </div>
 
-      {tessere.length > 0 && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: 10 }}>
-          {tessere.map(({ chiave, icona: Icona, etichetta, valore, corpo, largo }) => (
+      {gruppi.map((g, gi) => g.righe ? (
+        <ul key="righe" data-righe-come-funziona style={{ listStyle: 'none', margin: gi ? '16px 0 0' : 0, padding: 0, display: 'grid', gap: 10 }}>
+          {righe.map((r, i) => (
+            <li key={i} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 15, color: c.testo, lineHeight: 1.5, overflowWrap: 'anywhere' }}>
+              <span aria-hidden="true" style={{ width: 22, height: 22, borderRadius: '50%', background: cerchio, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: 1 }}>
+                <Check size={13} strokeWidth={2.2} color={accento} />
+              </span>
+              <span style={{ minWidth: 0 }}>{r}</span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div key={g.tessere[0].chiave} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: 10, marginTop: gi ? 16 : 0 }}>
+          {g.tessere.map(({ chiave, icona: Icona, etichetta, valore, corpo, largo }) => (
             <div key={chiave} data-tessera={chiave}
               style={{ background: tinta, borderRadius: Math.max(8, raggio - 6), padding: 14, display: 'flex', gap: 12, alignItems: 'flex-start', minWidth: 0, gridColumn: largo ? '1 / -1' : undefined }}>
               <span aria-hidden="true" style={{ width: 34, height: 34, borderRadius: '50%', background: cerchio, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
@@ -111,20 +135,7 @@ export default function ComeFunziona({ evento, lang = 'it', primary = '#00b5b5',
             </div>
           ))}
         </div>
-      )}
-
-      {righe.length > 0 && (
-        <ul data-righe-come-funziona style={{ listStyle: 'none', margin: tessere.length ? '16px 0 0' : 0, padding: 0, display: 'grid', gap: 10 }}>
-          {righe.map((r, i) => (
-            <li key={i} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 15, color: c.testo, lineHeight: 1.5, overflowWrap: 'anywhere' }}>
-              <span aria-hidden="true" style={{ width: 22, height: 22, borderRadius: '50%', background: cerchio, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: 1 }}>
-                <Check size={13} strokeWidth={2.2} color={accento} />
-              </span>
-              <span style={{ minWidth: 0 }}>{r}</span>
-            </li>
-          ))}
-        </ul>
-      )}
+      ))}
     </section>
   )
 }

@@ -24,3 +24,27 @@ export function righeComeFunziona(valore) {
     .filter(Boolean)
     .slice(0, RIGHE_MASSIME)
 }
+
+// Dove sta il riquadro (migration 151): sotto il titolo, com'era, o dopo la
+// descrizione. Qualunque altro valore → sotto il titolo.
+export const POSIZIONI = ['inizio', 'fine']
+export function posizioneComeFunziona(valore) {
+  return POSIZIONI.includes(valore) ? valore : 'inizio'
+}
+
+// Le voci del riquadro, nell'ordine di sempre. «prezzo» vale anche per le
+// proposte di un evento con le opzioni (sono il suo prezzo); «righe» sono le
+// righe scritte dal locale, che restano un blocco unico.
+export const VOCI = ['prezzo', 'comprende', 'paga', 'annulla', 'righe']
+export const NOMI_VOCI = {
+  prezzo: 'Prezzo', comprende: 'Cosa comprende', paga: 'Come si paga', annulla: 'Annullamento', righe: 'Le tue righe',
+}
+
+// L'ordine scelto, sempre completo: le chiavi del catalogo nell'ordine dato
+// (senza doppioni, le sconosciute via), poi quelle mancanti nell'ordine di
+// sempre. Così una voce nuova aggiunta al catalogo compare anche dove l'ordine
+// era già stato scelto.
+export function ordineComeFunziona(valore) {
+  const scelte = Array.isArray(valore) ? valore.filter((v, i) => VOCI.includes(v) && valore.indexOf(v) === i) : []
+  return [...scelte, ...VOCI.filter(v => !scelte.includes(v))]
+}

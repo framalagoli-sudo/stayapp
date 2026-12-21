@@ -2,7 +2,7 @@ import { supabaseAdmin } from '@/lib/supabase-server'
 import { requireRecordAccess, entitaDellaAzienda } from '@/lib/server-auth'
 import { slugEvento, slugLibero } from '@/lib/evento-indirizzo'
 import { preparaOpzioni } from '@/lib/opzioni-salvataggio'
-import { righeComeFunziona } from '@/lib/come-funziona'
+import { righeComeFunziona, posizioneComeFunziona, ordineComeFunziona } from '@/lib/come-funziona'
 
 // «Duplica»: un evento nuovo che parte da uno che c'è già (Garage 22, 21/12/2026:
 // le serate sono quasi tutte uguali e cambiano artista, data e locandina).
@@ -24,7 +24,7 @@ import { righeComeFunziona } from '@/lib/come-funziona'
 const COPIATE = [
   'entity_tipo', 'entity_id', 'description', 'location',
   'price', 'seats_total', 'posti_riservati', 'packages', 'acconto_percentuale',
-  'prezzo_modo', 'prezzo_testo', 'mostra_prezzo', 'mostra_prezzo_pagina', 'comprende', 'come_funziona',
+  'prezzo_modo', 'prezzo_testo', 'mostra_prezzo', 'mostra_prezzo_pagina', 'comprende', 'come_funziona', 'come_funziona_posizione', 'come_funziona_ordine',
   'cta_label', 'cta_condizioni', 'telefono_obbligatorio', 'formato_cover',
   'annullabile', 'annullabile_ore', 'lista_attesa', 'lista_automatica', 'prenotazioni_chiuse_testo',
   'mostra_posti', 'mostra_posti_soglia', 'notify_owner_on_booking', 'send_guest_confirmation',
@@ -51,6 +51,8 @@ export async function POST(request, props) {
 
     const nuovo = Object.fromEntries(COPIATE.map(k => [k, orig[k]]))
     nuovo.come_funziona = righeComeFunziona(orig.come_funziona)
+    nuovo.come_funziona_posizione = posizioneComeFunziona(orig.come_funziona_posizione)
+    nuovo.come_funziona_ordine = ordineComeFunziona(orig.come_funziona_ordine)
     // Difesa in profondità: l'entità dell'originale dev'essere ancora sua.
     // Un record vecchio scritto prima dei controlli non deve propagarsi.
     if (!(await entitaDellaAzienda(profile, nuovo.entity_tipo, nuovo.entity_id))) {

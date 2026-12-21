@@ -15,7 +15,7 @@ export default {
   ],
   pulsanti: [
     'Nuovo evento', 'In programma', 'Passati', 'Prenotazioni →', 'Crea evento', 'Salva modifiche', 'Copertina',
-    'Duplica', 'Crea la copia', 'Come funziona', 'Aggiungi una riga',
+    'Duplica', 'Crea la copia', 'Come funziona', 'Aggiungi una riga', 'Sotto il titolo', 'Dopo la descrizione',
     'Il prezzo, come lo vede chi guarda', 'Gratuito', 'Una cifra', 'Lo scrivo io', 'Cosa comprende il prezzo',
     'Il pulsante di prenotazione', 'Posti disponibili', 'Di cui tenuti per il telefono', 'Quanto si paga prenotando (%)',
     'Mostra quanti posti restano', 'Sempre', 'Quando stanno finendo', 'Mai',
@@ -42,9 +42,10 @@ export default {
     {
       titolo: 'Il riquadro «Come funziona»',
       testo: [
-        'Sulla pagina dell’evento, subito sotto il titolo, c’è un riquadro «Come funziona» che chi arriva legge prima della descrizione.',
+        'Sulla pagina dell’evento c’è un riquadro «Come funziona». In «Dove compare» scegli se tenerlo «Sotto il titolo» (lo legge subito chi arriva) o «Dopo la descrizione», appena prima del modulo per prenotare. In «Ordine delle voci» lo metti nell’ordine che preferisci con le frecce.',
         'Una parte la scriviamo noi da quello che imposti: il prezzo, cosa comprende (o le proposte coi loro prezzi), come si paga («20% alla prenotazione, il resto sul posto», «Si paga sul posto») e fino a quando si annulla. Non serve ripeterlo nella descrizione: se cambi un’impostazione, il riquadro cambia da solo e non resta una frase vecchia.',
         'Il resto lo scrivi tu nel campo «Come funziona», sotto il titolo nell’editor: fino a cinque righe brevi, per esempio «Il live show è offerto da noi» o «Spettacolo per adulti». Con «Aggiungi una riga» ne metti un’altra.',
+        'Sotto il titolo c’è anche un pulsante che porta dritto al modulo per prenotare: dice quello che hai scritto come testo del pulsante, o «Prenota subito». Compare solo quando si può prenotare (non su un evento esaurito, chiuso o passato).',
         'Le condizioni sotto il pulsante restano tue e libere: se ci scrivi anche fino a quando si annulla, controlla che dica lo stesso termine che hai impostato, perché il riquadro mostra quello impostato.',
       ],
     },

@@ -47,13 +47,15 @@ try {
     theme: { primaryColor: '#6f651f' }, minisito: { active: true } }).select().single()
   const base = { azienda_id: az.id, entity_tipo: 'struttura', entity_id: ent.id, published: true, active: true, notify_owner_on_booking: false, send_guest_confirmation: false }
   const { data: ev } = await admin.from('eventi').insert({
-    ...base, title: 'ZZ Cena e spettacolo', slug: `zz-cfun-ev-${tag}`, date_start: giorni(9), date_end: new Date(Date.now() + 9 * 86400000 + 3 * 3600000).toISOString(),
+    ...base, title: 'ZZ Cena e spettacolo', slug: `zz-cfun-ev-${tag}`, description: 'Una serata di prova, con la cena e lo spettacolo dal vivo.', date_start: giorni(9), date_end: new Date(Date.now() + 9 * 86400000 + 3 * 3600000).toISOString(),
     price: 30, prezzo_modo: 'cifra', seats_total: 60, seats_booked: 7, posti_riservati: 10, acconto_percentuale: 20,
     comprende: 'Cena di due portate + drink', annullabile: true, annullabile_ore: 24, cover_url: 'https://example.com/locandina.jpg',
     cta_label: 'Prenota il tavolo', cta_condizioni: 'Condizioni di prova', telefono_obbligatorio: true,
   }).select().single()
   const { data: vuoto } = await admin.from('eventi').insert({
     ...base, title: 'ZZ Niente da dire', slug: `zz-cfun-vuoto-${tag}`, date_start: giorni(10), price: 0, annullabile: false,
+    // Prenotazioni chiuse: qui «Prenota subito» non deve comparire.
+    prenotazioni_chiuse: true,
   }).select().single()
 
   const email = `probe-cfun-${tag}@playwright.internal`, password = randomBytes(24).toString('base64url') + 'Aa1!'
@@ -77,14 +79,19 @@ try {
   await campo.getByLabel('Riga 1 di «Come funziona»').fill('Il live show è offerto da noi')
   await campo.getByRole('button', { name: 'Aggiungi una riga' }).click()
   await campo.getByLabel('Riga 2 di «Come funziona»').fill('<img src=x onerror="window.__xss=1">Spettacolo per adulti')
+  // Dopo la descrizione, e le righe del locale in cima al riquadro.
+  await campo.getByRole('button', { name: 'Dopo la descrizione' }).click()
+  for (let k = 0; k < 4; k++) await campo.getByRole('button', { name: 'Sposta su: Le tue righe' }).click()
+  ok(await campo.locator('[data-voce]').first().getAttribute('data-voce') === 'righe', 'le righe salgono in cima con le frecce')
   await campo.scrollIntoViewIfNeeded(); await foto(pc, 'editor-come-funziona')
   const [risp] = await Promise.all([
     pc.waitForResponse(r => r.url().includes(`/api/eventi/${ev.id}`) && r.request().method() === 'PATCH', { timeout: 30000 }),
     pc.getByRole('button', { name: 'Salva modifiche' }).click(),
   ])
   ok(risp.ok(), `il salvataggio risponde ${risp.status()}`, await risp.text().catch(() => ''))
-  const { data: e1 } = await admin.from('eventi').select('come_funziona').eq('id', ev.id).single()
+  const { data: e1 } = await admin.from('eventi').select('come_funziona, come_funziona_posizione, come_funziona_ordine').eq('id', ev.id).single()
   ok(e1.come_funziona?.length === 2 && e1.come_funziona[0] === 'Il live show è offerto da noi', 'salvate le due righe', e1)
+  ok(e1.come_funziona_posizione === 'fine' && e1.come_funziona_ordine?.[0] === 'righe' && e1.come_funziona_ordine.length === 5, 'salvati posizione e ordine', e1)
   ok(await pc.locator('[data-duplica-evento]').count() === 1, 'in cima all’evento c’è «Duplica»')
   ok(!errori.length, 'nessun errore nel browser', errori)
 
@@ -132,6 +139,12 @@ try {
   const { id: idP } = await rP.json()
   const { data: cP } = await admin.from('eventi').select('price, azienda_id, published, cover_url').eq('id', idP).single()
   ok(rP.status === 201 && cP.price === 30 && cP.azienda_id === az.id && cP.published === false && cP.cover_url === null, 'prezzo, azienda, stato e locandina dal browser ignorati', cP)
+  // Posizione e ordine dal browser: solo valori del catalogo.
+  const rO = await fetch(`${BASE}/api/eventi/${idP}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ come_funziona_posizione: 'sopra; color:red', come_funziona_ordine: ['x', 'annulla', 'annulla', '<b>', 'righe'] }) })
+  const { data: cO } = await admin.from('eventi').select('come_funziona_posizione, come_funziona_ordine').eq('id', idP).single()
+  ok(rO.ok && cO.come_funziona_posizione === 'inizio' && JSON.stringify(cO.come_funziona_ordine) === '["annulla","righe","prezzo","comprende","paga"]',
+    'posizione e ordine ostili ripuliti (inizio; annulla, righe, poi il resto)', cO)
   const { count: nB } = await admin.from('eventi').select('id', { count: 'exact', head: true }).eq('azienda_id', azB.id)
   ok(nB === 1, 'nell’altra azienda non è nato niente')
 
@@ -145,6 +158,7 @@ try {
   ok(!/"(acconto_percentuale|mostra_posti_soglia|seats_total|posti_riservati)"\s*:/.test(grezzo), 'nel corpo grezzo nessuna colonna riservata')
   const grezzoVuoto = await (await fetch(`${BASE}/eventi/${vuoto.slug}`)).text()
   ok(!grezzoVuoto.includes('data-come-funziona'), 'un evento senza niente da dire non ha il riquadro')
+  ok(!grezzoVuoto.includes('data-prenota-subito'), 'con le prenotazioni chiuse «Prenota subito» non c’è')
 
   for (const [nome, opz] of [['computer', { viewport: { width: 1280, height: 900 } }], ['telefono', devices['iPhone 13']]]) {
     const p = await (await browser.newContext({ ...opz, locale: 'it-IT' })).newPage()
@@ -158,11 +172,22 @@ try {
     ok(testo.includes('<img src=x') && !(await p.evaluate(() => window.__xss)) && !(await box.locator('img').count()), `${nome}: la riga ostile resta testo`)
     const sborda = await box.evaluate(el => [...el.querySelectorAll('*')].some(n => n.getBoundingClientRect().right > window.innerWidth + 1))
     ok(!sborda, `${nome}: niente esce dallo schermo`)
-    const sopra = await p.evaluate(() => {
-      const b = document.querySelector('[data-come-funziona]'), h = document.querySelector('h1')
-      return h && b && h.getBoundingClientRect().bottom <= b.getBoundingClientRect().top
+    // Scelto «Dopo la descrizione»: fra la descrizione e il modulo.
+    const dove = await p.evaluate(() => {
+      const b = document.querySelector('[data-come-funziona]').getBoundingClientRect()
+      const testo = [...document.querySelectorAll('p')].find(x => /Una serata di prova/.test(x.textContent))?.getBoundingClientRect()
+      const modulo = document.getElementById('prenota')?.getBoundingClientRect()
+      return { dopo: !!testo && testo.bottom <= b.top, prima: !!modulo && b.bottom <= modulo.top }
     })
-    ok(sopra, `${nome}: il riquadro sta sotto il titolo`)
+    ok(dove.dopo && dove.prima, `${nome}: il riquadro sta dopo la descrizione e prima del modulo`, dove)
+    const primo = await box.evaluate(el => el.querySelector('[data-righe-come-funziona], [data-tessera]')?.hasAttribute('data-righe-come-funziona'))
+    ok(primo, `${nome}: nel riquadro le righe vengono per prime`)
+    const pulsante = p.locator('[data-prenota-subito]')
+    ok(await pulsante.count() === 1 && (await pulsante.innerText()) === 'Prenota il tavolo', `${nome}: «Prenota subito» c’è, col testo del pulsante dell’evento`)
+    await pulsante.click()
+    await p.waitForTimeout(1200)
+    const visibile = await p.evaluate(() => { const r = document.getElementById('prenota').getBoundingClientRect(); return r.top >= 0 && r.top < window.innerHeight })
+    ok(visibile, `${nome}: il pulsante porta al modulo`)
     ok(!(await p.locator('[data-comprende]').count()), `${nome}: il vecchio riquadro «comprende» non c’è più (niente doppioni)`)
     // I colori del sito: pulsante pieno del colore del sito, icone e prezzo nello
     // stesso colore (qui si legge già su bianco, quindi identico), nessun turchese.

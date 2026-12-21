@@ -67,6 +67,8 @@ const AMMESSE = {
                   // un conto che incassa). La quota la dice già il riepilogo prima della
                   // cassa e la pagina la scrive in chiaro: non è un dato riservato.
                   'come_funziona','quota',
+                  // Dove sta il riquadro e l'ordine delle voci (migration 151): scelte di impaginazione.
+                  'come_funziona_posizione','come_funziona_ordine',
                   // Il minimo per il piede di pagina: nome, logo, tema, footer_cfg,
                   // social e i dati legali del titolare — che sono pubblici per obbligo
                   // di legge. Verificato campo per campo il 25/08; il minisito NON esce
