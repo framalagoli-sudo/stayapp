@@ -26,3 +26,6 @@ backup/
 chiave-live.txt
 
 client-next/dev.log
+
+# Lucchetto dell'hook degli smoke (.claude/settings.local.json): un file di passaggio, non va in git
+tests/.smoke-lock
