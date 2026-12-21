@@ -62,3 +62,5 @@ danno che non si riporta indietro.
 
 Vedi [[reference_security_audit]], [[feedback_sicurezza_priorita]],
 [[feedback_cercare_tutti_i_punti]] e [[feedback_verificare_il_contesto]].
+
+**22/12/2026, di nuovo**: aggiungendo il riquadro «Come funziona» ho tolto «Il prezzo comprende» dal modulo di prenotazione perché mi sembrava un doppione, e l'ho solo scritto nel riepilogo. Francesco lo cercava («che fine ha fatto?»). Togliere qualcosa che il cliente vede — anche un «doppione» creato da una cosa nuova — si chiede PRIMA. Il modulo deve riassumere cosa si prenota.
