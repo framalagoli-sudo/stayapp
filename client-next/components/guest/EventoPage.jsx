@@ -508,9 +508,19 @@ export default function EventoPage({ iniziale = null, dominioCliente = null, lin
           )}
 
           {!conOpzioni && (
-          <div style={{ fontSize: 28, fontWeight: 800, color: accento, marginBottom: 24 }}>
+          <div style={{ fontSize: 28, fontWeight: 800, color: accento, marginBottom: evento.comprende ? 12 : 24 }}>
             {prezzoPersona(evento, selectedPkg ? selectedPkg.price : null, { gratuito: T.gratuito, perPersona: T.perPersona, da: T.da }) || ''}
           </div>
+          )}
+          {/* Cosa si sta comprando, scritto dal locale: «€30 / persona» da solo
+              non dice se è l'ingresso, la cena o tutte e due. Resta qui accanto al
+              prezzo anche se lo dice il riquadro «Come funziona»: è il punto in cui
+              si decide. */}
+          {evento.comprende && !conOpzioni && (
+            <div data-comprende style={{ background: `color-mix(in srgb, ${primario} 8%, #ffffff)`, borderLeft: `3px solid ${accento}`, borderRadius: 10, padding: '12px 14px', margin: '0 0 24px' }}>
+              <div style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: accento, marginBottom: 4 }}>{T.comprende}</div>
+              <p style={{ fontSize: 15, fontWeight: 500, color: '#1a1a2e', lineHeight: 1.5, margin: 0, overflowWrap: 'anywhere' }}>{evento.comprende}</p>
+            </div>
           )}
           {attesaPer ? (
             <>

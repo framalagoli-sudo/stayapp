@@ -120,6 +120,8 @@ try {
     ok(await riga.isVisible() && (await riga.innerText()) === COMPRENDE, `${larg}px: nel riquadro «Come funziona» si legge «${COMPRENDE}»`)
     const fuori = await riga.evaluate(el => el.getBoundingClientRect().right > window.innerWidth + 1)
     ok(!fuori, `${larg}px: la riga sta nello schermo`)
+    const sottoPrezzo = page.locator('[data-comprende] p')
+    ok((await sottoPrezzo.innerText().catch(() => '')) === COMPRENDE, `${larg}px: e anche sotto il prezzo, nel modulo`)
     if (FOTO) await riga.locator('xpath=..').screenshot({ path: `${FOTO}/comprende-riquadro-${larg}.png` })
     await riempi(page)
     await page.getByRole('button', { name: /^Prenota/ }).click()

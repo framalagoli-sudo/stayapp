@@ -35,7 +35,7 @@ export default {
       testo: [
         'Premi «Nuovo evento», scrivi titolo, data e ora, descrizione e luogo, e premi «Crea evento». La «Copertina» si carica dopo il primo salvataggio.',
         'In «Il prezzo, come lo vede chi guarda» scegli cosa si legge sul sito: «Gratuito», «Una cifra» (quella del prezzo base) oppure «Lo scrivo io» (per esempio «alla carta»). Se non scegli niente, il prezzo non compare.',
-        'In «Cosa comprende il prezzo» scrivi in una riga cosa si compra (per esempio «Cena + spettacolo dal vivo»): si legge nel riquadro «Come funziona» in cima alla pagina, nel riepilogo prima di pagare, alla cassa e nell’email di conferma.',
+        'In «Cosa comprende il prezzo» scrivi in una riga cosa si compra (per esempio «Cena + spettacolo dal vivo»): si legge nel riquadro «Come funziona», sotto il prezzo nel modulo per prenotare, nel riepilogo prima di pagare, alla cassa e nell’email di conferma.',
         'Perché il pubblico lo veda accendi «Pubblicato» e salva con «Salva modifiche».',
       ],
     },

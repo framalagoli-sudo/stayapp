@@ -188,7 +188,9 @@ try {
     await p.waitForTimeout(1200)
     const visibile = await p.evaluate(() => { const r = document.getElementById('prenota').getBoundingClientRect(); return r.top >= 0 && r.top < window.innerHeight })
     ok(visibile, `${nome}: il pulsante porta al modulo`)
-    ok(!(await p.locator('[data-comprende]').count()), `${nome}: il vecchio riquadro «comprende» non c’è più (niente doppioni)`)
+    // «Il prezzo comprende» resta anche sotto il prezzo, nel modulo (tolto e
+    // rimesso il 22/12: Francesco lo cercava lì).
+    ok((await p.locator('[data-comprende] p').innerText().catch(() => '')) === 'Cena di due portate + drink', `${nome}: sotto il prezzo c’è ancora «Il prezzo comprende»`)
     // I colori del sito: pulsante pieno del colore del sito, icone e prezzo nello
     // stesso colore (qui si legge già su bianco, quindi identico), nessun turchese.
     const colori = await p.evaluate(() => {
